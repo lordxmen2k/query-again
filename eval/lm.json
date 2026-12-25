@@ -1,0 +1,47 @@
+{
+ "split": {
+  "sentences": 44329,
+  "train": 39896,
+  "test": 2000,
+  "test_tokens": 40217,
+  "dev_frac": 0.05,
+  "seed": 0
+ },
+ "build": {
+  "path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/query-again/data/wt103_1m.loop",
+  "vocab": 20000,
+  "tokens": 767890,
+  "sentences": 37902,
+  "ctx_keys": 314849,
+  "pages": 6286,
+  "weights": [
+   0.25,
+   0.5499999999999999
+  ],
+  "bytes": 25747456
+ },
+ "test": {
+  "nats_per_token": 5.93123792580896,
+  "ppl": 376.62045354545955,
+  "ppl_unigram": 817.4755650013442,
+  "ppl_bigram_interp": 405.7772416425174,
+  "reads_per_token_cached": 3.824253425168461,
+  "reads_per_token_cold": 13.453957192633151,
+  "cache_pages": 256
+ },
+ "generation": [
+  {
+   "prompt": "the",
+   "text": "the to be a <unk> <eos> on <unk> to a the <unk> <eos> the the grand port pym resolved to attack the <eos> and <unk> <unk> of the year and and"
+  },
+  {
+   "prompt": "in the",
+   "text": "in the a m wide the bishop or <unk> a unk of the <eos> the the grand port pym resolved to attack the <eos> and <unk> <unk> of the year and and"
+  },
+  {
+   "prompt": "the war",
+   "text": "the war and after a <eos> the first <unk> was not to the <eos> the the grand port pym resolved to attack the <eos> and <unk> <unk> of the year and and"
+  }
+ ],
+ "seconds": 153.5
+}

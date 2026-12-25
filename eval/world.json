@@ -1,0 +1,377 @@
+{
+ "seeds": {
+  "world": 0,
+  "corpus": 1,
+  "queries": 2,
+  "materialised_queries": 3,
+  "calibration": 5
+ },
+ "world": {
+  "entities": 200,
+  "relations": 4,
+  "degree": 2,
+  "facts": 1600
+ },
+ "composition": {
+  "1.0": {
+   "obs": 1.0,
+   "facts": 1600,
+   "model": {
+    "path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/query-again/data/world_obs100.loop",
+    "vocab": 207,
+    "tokens": 6400,
+    "sentences": 1600,
+    "ctx_keys": 1897,
+    "pages": 27,
+    "weights": [
+     0.5,
+     0.5
+    ],
+    "bytes": 110592
+   },
+   "beam": {
+    "1": {
+     "1": {
+      "n": 63,
+      "recall": 0.5,
+      "mass": 1.0,
+      "reads": 10.0,
+      "support": 1.0,
+      "conf": 1.0,
+      "top_in_gold": 1.0,
+      "unknown": 0.0
+     },
+     "2": {
+      "n": 61,
+      "recall": 0.25136612021857924,
+      "mass": 1.0,
+      "reads": 19.9672131147541,
+      "support": 1.0,
+      "conf": 1.0,
+      "top_in_gold": 1.0,
+      "unknown": 0.0
+     },
+     "3": {
+      "n": 56,
+      "recall": 0.12670068027210885,
+      "mass": 1.0,
+      "reads": 33.82142857142857,
+      "support": 1.0,
+      "conf": 1.0,
+      "top_in_gold": 1.0,
+      "unknown": 0.0
+     }
+    },
+    "2": {
+     "1": {
+      "n": 63,
+      "recall": 1.0,
+      "mass": 1.0,
+      "reads": 10.0,
+      "support": 2.0,
+      "conf": 0.5010429910395455,
+      "top_in_gold": 1.0,
+      "unknown": 0.0
+     },
+     "2": {
+      "n": 61,
+      "recall": 1.0,
+      "mass": 1.0,
+      "reads": 25.9672131147541,
+      "support": 3.9836065573770494,
+      "conf": 0.2553892191488419,
+      "top_in_gold": 1.0,
+      "unknown": 0.0
+     },
+     "3": {
+      "n": 56,
+      "recall": 1.0,
+      "mass": 1.0,
+      "reads": 57.714285714285715,
+      "support": 7.910714285714286,
+      "conf": 0.13492243035190374,
+      "top_in_gold": 1.0,
+      "unknown": 0.0
+     }
+    },
+    "4": {
+     "1": {
+      "n": 63,
+      "recall": 1.0,
+      "mass": 0.941733625706702,
+      "reads": 10.0,
+      "support": 4.0,
+      "conf": 0.47184905832944185,
+      "top_in_gold": 1.0,
+      "unknown": 0.0
+     },
+     "2": {
+      "n": 61,
+      "recall": 1.0,
+      "mass": 0.9283328890068232,
+      "reads": 37.967213114754095,
+      "support": 7.983606557377049,
+      "conf": 0.23708657026801375,
+      "top_in_gold": 1.0,
+      "unknown": 0.0
+     },
+     "3": {
+      "n": 56,
+      "recall": 1.0,
+      "mass": 0.9250802567731276,
+      "reads": 93.71428571428571,
+      "support": 11.910714285714286,
+      "conf": 0.12481442141182107,
+      "top_in_gold": 1.0,
+      "unknown": 0.0
+     }
+    }
+   }
+  },
+  "0.8": {
+   "obs": 0.8,
+   "facts": 1298,
+   "model": {
+    "path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/query-again/data/world_obs80.loop",
+    "vocab": 207,
+    "tokens": 5192,
+    "sentences": 1298,
+    "ctx_keys": 1820,
+    "pages": 26,
+    "weights": [
+     0.5,
+     0.5
+    ],
+    "bytes": 106496
+   },
+   "beam": {
+    "1": {
+     "1": {
+      "n": 63,
+      "recall": 0.46825396825396826,
+      "mass": 0.9365079365079365,
+      "reads": 10.0,
+      "support": 1.0,
+      "conf": 1.0,
+      "top_in_gold": 0.9365079365079365,
+      "unknown": 0.0
+     },
+     "2": {
+      "n": 61,
+      "recall": 0.2349726775956284,
+      "mass": 0.9344262295081968,
+      "reads": 19.9672131147541,
+      "support": 1.0,
+      "conf": 1.0,
+      "top_in_gold": 0.9344262295081968,
+      "unknown": 0.0
+     },
+     "3": {
+      "n": 56,
+      "recall": 0.11267006802721088,
+      "mass": 0.8928571428571429,
+      "reads": 33.82142857142857,
+      "support": 1.0,
+      "conf": 1.0,
+      "top_in_gold": 0.8928571428571429,
+      "unknown": 0.0
+     }
+    },
+    "2": {
+     "1": {
+      "n": 63,
+      "recall": 0.7857142857142857,
+      "mass": 0.9270235701420397,
+      "reads": 10.0,
+      "support": 2.0,
+      "conf": 0.6425386468308598,
+      "top_in_gold": 0.9365079365079365,
+      "unknown": 0.0
+     },
+     "2": {
+      "n": 61,
+      "recall": 0.6297814207650274,
+      "mass": 0.9380511902098992,
+      "reads": 25.9672131147541,
+      "support": 3.721311475409836,
+      "conf": 0.48835683859226287,
+      "top_in_gold": 0.9508196721311475,
+      "unknown": 0.0
+     },
+     "3": {
+      "n": 56,
+      "recall": 0.5340136054421769,
+      "mass": 0.9437777241187307,
+      "reads": 56.642857142857146,
+      "support": 6.053571428571429,
+      "conf": 0.3546707528611865,
+      "top_in_gold": 0.9642857142857143,
+      "unknown": 0.0
+     }
+    },
+    "4": {
+     "1": {
+      "n": 63,
+      "recall": 0.7857142857142857,
+      "mass": 0.8727344126811436,
+      "reads": 10.0,
+      "support": 4.0,
+      "conf": 0.5913519776375359,
+      "top_in_gold": 0.9365079365079365,
+      "unknown": 0.0
+     },
+     "2": {
+      "n": 61,
+      "recall": 0.6297814207650274,
+      "mass": 0.8680192727214845,
+      "reads": 37.967213114754095,
+      "support": 6.508196721311475,
+      "conf": 0.44157859676705724,
+      "top_in_gold": 0.9508196721311475,
+      "unknown": 0.0
+     },
+     "3": {
+      "n": 56,
+      "recall": 0.5340136054421769,
+      "mass": 0.8637376696029248,
+      "reads": 85.78571428571429,
+      "support": 8.232142857142858,
+      "conf": 0.3175339622770491,
+      "top_in_gold": 0.9642857142857143,
+      "unknown": 0.0
+     }
+    }
+   }
+  }
+ },
+ "materialised": {
+  "base": {
+   "vocab": 207,
+   "tokens": 6400,
+   "ctx_keys": 1897,
+   "bytes": 110592,
+   "pages": 27
+  },
+  "rows": [
+   {
+    "hops": 1,
+    "n": 60,
+    "loop_reads": 10.0,
+    "loop_recall": 1.0,
+    "comp_reads": 10.0,
+    "comp_recall": 1.0,
+    "comp_beam": 2,
+    "comp": {
+     "vocab": 207,
+     "tokens": 6400,
+     "ctx_keys": 1897,
+     "bytes": 110592,
+     "pages": 27
+    },
+    "key_ratio": 1.0,
+    "byte_ratio": 1.0
+   },
+   {
+    "hops": 2,
+    "n": 60,
+    "loop_reads": 38.0,
+    "loop_recall": 1.0,
+    "comp_reads": 14.0,
+    "comp_recall": 1.0,
+    "comp_beam": 4,
+    "comp": {
+     "vocab": 219,
+     "tokens": 50976,
+     "ctx_keys": 6259,
+     "bytes": 380928,
+     "pages": 93
+    },
+    "key_ratio": 3.2994201370585134,
+    "byte_ratio": 3.4444444444444446
+   },
+   {
+    "hops": 3,
+    "n": 60,
+    "loop_reads": 93.56666666666666,
+    "loop_recall": 1.0,
+    "comp_reads": 39.333333333333336,
+    "comp_recall": 1.0,
+    "comp_beam": 8,
+    "comp": {
+     "vocab": 267,
+     "tokens": 402052,
+     "ctx_keys": 23656,
+     "bytes": 3276800,
+     "pages": 800
+    },
+    "key_ratio": 12.470216130732735,
+    "byte_ratio": 29.62962962962963
+   }
+  ]
+ },
+ "calibration": {
+  "obs": 0.5,
+  "n": 150,
+  "acc": 0.6066666666666667,
+  "conf": 0.6217407959642532,
+  "bins": [
+   {
+    "lo": 0.0,
+    "hi": 0.45,
+    "n": 6,
+    "conf": 0.4440825959956009,
+    "acc": 1.0
+   },
+   {
+    "lo": 0.45,
+    "hi": 0.6,
+    "n": 101,
+    "conf": 0.5021310501477422,
+    "acc": 0.4158415841584158
+   },
+   {
+    "lo": 0.6,
+    "hi": 0.8,
+    "n": 0,
+    "conf": NaN,
+    "acc": NaN
+   },
+   {
+    "lo": 0.8,
+    "hi": 1.01,
+    "n": 43,
+    "conf": 0.9274741338079632,
+    "acc": 1.0
+   }
+  ]
+ },
+ "misses": {
+  "n_contexts": 800,
+  "n_missing": 26,
+  "top1": [
+   [
+    "taves",
+    26
+   ]
+  ]
+ },
+ "more_corpus": [
+  {
+   "obs": 0.4,
+   "facts": 649,
+   "bytes": 86016,
+   "one_hop_recall": 0.004098360655737705,
+   "loop_recall": 0.14890710382513658,
+   "loop_reads": 25.9672131147541
+  },
+  {
+   "obs": 0.7,
+   "facts": 1123,
+   "bytes": 102400,
+   "one_hop_recall": 0.00819672131147541,
+   "loop_recall": 0.45491803278688525,
+   "loop_reads": 25.9672131147541
+  }
+ ],
+ "seconds": 5.0
+}

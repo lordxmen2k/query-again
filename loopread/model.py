@@ -16,6 +16,7 @@ p3 is absent, not zero).
 from __future__ import annotations
 
 import math
+import random
 import struct
 from collections import Counter
 
@@ -102,22 +103,20 @@ def _dev_probs(sents, wid, uni, bi, tri, n_uni):
             w = seq[i]
             b = seq[i - 1]
             p1.append(uni.get(w, 0) / n_uni)
+            # h2 is the existence of the *context* b (a key in the association table),
+            # not of the bigram (b, w): a seen context whose successor w is new must
+            # still pay the (1 - L2) weight, which is what the model does.
+            seen2 = b in bi_tot
             k2 = (b << _BITS) | w
-            if k2 in bi:
-                p2.append(bi[k2] / bi_tot[b])
-                h2.append(1.0)
-            else:
-                p2.append(0.0)
-                h2.append(0.0)
+            p2.append(bi[k2] / bi_tot[b] if (seen2 and k2 in bi) else 0.0)
+            h2.append(1.0 if seen2 else 0.0)
             if i >= 2:
                 a = seq[i - 2]
+                ctx3 = (a << _BITS) | b
+                seen3 = ctx3 in tri_tot
                 k3 = (a << (2 * _BITS)) | (b << _BITS) | w
-                if k3 in tri:
-                    p3.append(tri[k3] / tri_tot[(a << _BITS) | b])
-                    h3.append(1.0)
-                else:
-                    p3.append(0.0)
-                    h3.append(0.0)
+                p3.append(tri[k3] / tri_tot[ctx3] if (seen3 and k3 in tri) else 0.0)
+                h3.append(1.0 if seen3 else 0.0)
             else:
                 p3.append(0.0)
                 h3.append(0.0)
@@ -142,12 +141,20 @@ def fit_weights(sents, wid, uni, bi, tri, n_uni, grid=19):
     return best[1], best[2]
 
 
-def build(corpus, out, vocab_size=20000, dev=None, dev_frac=0.0, weights=None):
-    """Build one file from a corpus.  Returns a summary dict."""
+def build(corpus, out, vocab_size=20000, dev=None, dev_frac=0.0, weights=None, seed=0):
+    """Build one file from a corpus.  Returns a summary dict.
+
+    dev_frac selects a random fold of that size (seed) to fit the two mixture
+    weights; the file's tables are built from the remaining sentences.
+    """
     sents = read_sentences(corpus)
     if dev_frac and dev is None:
-        cut = max(1, int(len(sents) * (1.0 - dev_frac)))
-        sents, dev_sents = sents[:cut], sents[cut:]
+        idx = list(range(len(sents)))
+        random.Random(seed).shuffle(idx)
+        k = max(1, int(len(sents) * dev_frac))
+        dev_set = set(idx[:k])
+        dev_sents = [sents[i] for i in range(len(sents)) if i in dev_set]
+        sents = [sents[i] for i in range(len(sents)) if i not in dev_set]
     elif dev is not None:
         dev_sents = read_sentences(dev)
     else:

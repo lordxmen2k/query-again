@@ -10,7 +10,14 @@ from __future__ import annotations
 import numpy as np
 
 
+SPECIALS = 3  # <unk>, <bos>, <eos>: structure, never an answer
+
+
 def _top(p, k):
+    """The k best word ids with positive mass, specials excluded."""
+    p = np.array(p, dtype=np.float64)
+    p[:SPECIALS] = 0.0
+    k = min(k, len(p))
     if k >= len(p):
         idx = np.arange(len(p))
     else:
