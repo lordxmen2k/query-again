@@ -1,0 +1,11 @@
+shard 01: 301380 sentences, 6041851 tokens; blocks {'A': (198655, 39507), 'B': (228655, 38662)}, 11 s
+  built wt103s1_1m.loop (1000000 tokens, 30 s)
+  arm 1000000: ppl A 340.67 (295 s)
+  built wt103s1_2m.loop (2000000 tokens, 329 s)
+  arm 2000000: ppl A 299.72 (654 s)
+  built wt103s1_4m.loop (4000000 tokens, 715 s)
+  arm 4000000: ppl A 269.12 (894 s)
+wt103s1    1M: ppl A 340.67 B 323.54 | reads/tok A 4.29 B 4.23 | oov A 0.079
+wt103s1    2M: ppl A 299.72 B 287.24 | reads/tok A 6.18 B 6.08 | oov A 0.073
+wt103s1    4M: ppl A 269.12 B 252.74 | reads/tok A 8.61 B 8.42 | oov A 0.067
+cold reads/token (4M, block A): 17.37; seconds 899

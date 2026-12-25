@@ -1,0 +1,101 @@
+\appendix
+\section{Commands, transcript and reproduction}\label{app:cli}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}{\textwidth}
+\begin{Verbatim}[fontsize=\scriptsize,frame=single,framesep=3pt,rulecolor=\color{black!30}]
+$ python3 -m loopread.query data/world_obs100.loop ask dojir sarek sarek --beam 2 --top 3
+start: dojir   relations: sarek sarek
+hop 1  sarek      -> rerer 0.511, bamil 0.489                        (reads 7)
+hop 2  sarek      -> kahas 0.256, habal 0.252, lodon 0.248           (reads 9)
+answer: kahas 0.256, habal 0.252, lodon 0.248
+hops: 2   support: 4   confidence: 0.256   reads: 9
+
+$ python3 -m loopread.query data/world_obs80.loop ask vibam sarek --beam 2 --rho 0.2 --stop
+start: vibam   relations: sarek
+hop 1  sarek      -> taves 0.506, lomes 0.494                        (reads 7)
+answer: taves 0.506, lomes 0.494
+hops: 1   support: 2   confidence: 0.506   reads: 7
+
+$ python3 -m loopread.query data/wt103_1m.loop next the grand -k 4
+context: the grand
+  fleet          0.3607
+  slam           0.1517
+  prix           0.1223
+  river          0.1047
+  special       <unk> 0.0024  <eos> 0.0007  <bos> 0.0000
+reads: 33
+
+$ python3 -m loopread.query data/world_obs80.loop --json ask vibam sarek --beam 2 --rho 0.2 --stop
+{"start": "vibam", "rels": ["sarek"], "answer": [["taves", 0.5063938618925832],
+ ["lomes", 0.4936061381074168]], "abstained": false, "hops": 1, "support": 2,
+ "confidence": 0.5063938618925832, "reads": 7, "hits": 5, "trace": [{"hop": 1,
+ "rel": "sarek", "top": [["taves", 0.5063938618925832], ["lomes", 0.4936061381074168]],
+ "reads": 7}]}
+\end{Verbatim}
+\end{minipage}
+\caption{One real run of the query command on a world model and on the
+one-million-token model; the last command is the JSON form. The second query is a
+missing context at $\mathrm{obs}=0.8$, so the answer is the relation word itself,
+the prior.}
+\label{fig:transcript}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{5.4cm}l@{}}
+\toprule
+script & output \\
+\midrule
+\texttt{tools/eval\_world.py} & \texttt{eval/world.json} \\
+\texttt{tools/eval\_seeds.py} & \texttt{eval/seeds.json} \\
+\texttt{tools/eval\_calibration.py} & \texttt{eval/calibration.json} \\
+\texttt{tools/eval\_controller\_top1.py} & \texttt{eval/controller\_top1.json} \\
+\texttt{tools/eval\_lm.py} & \texttt{eval/lm.json} \\
+\texttt{tools/eval\_lm\_cross.py} (arg 00, 01) & \texttt{eval/lm\_cross.json} \\
+\texttt{tools/eval\_lm\_loop.py} & \texttt{eval/lm\_loop.json} \\
+\texttt{tools/check\_overlap.py} (arg 00, 01) & \texttt{eval/lm\_overlap.json} \\
+\texttt{tools/probe\_smoothing.py} & \texttt{eval/smoothing.log} \\
+\bottomrule
+\end{tabular}
+\caption{The files the manuscript gate reads: every quoted value in the prose and
+the tables must occur in one of them.}
+\label{tab:scripts}
+\end{table*}
+
+\subsection{The inference layer}
+The model is queried through \code{loopread.Inference} (\code{info},
+\code{next\_words}, \code{ask}, \code{complete}, \code{score}, \code{explain})
+or through the command line, \code{python3 -m loopread.query MODEL
+\{info,next,ask,complete,score,explain\}}. Every result carries its page reads and
+cache hits. Figure~\ref{fig:transcript} is one real run of the command line (the
+world and the one-million-token model of Section~\ref{sec:lm}); the second query
+is a miss at $\mathrm{obs}=0.8$, and the read-out returns the relation word ---
+the prior of Proposition~P6 --- as its top word. The JSON form (\code{-{}-json})
+adds the hop trace.
+
+\subsection{The scripts that write the numbers}
+Every quoted value in the prose and the tables is checked against the files listed
+above by \code{build/check\_manuscript.py}; \code{build/verify.py} checks the
+built PDF.
+
+\subsection{Corpus files}
+Both training shards of WikiText-103 raw-v1 come from the Hugging Face mirror of
+Salesforce/wikitext, fetched with resumable range requests and checked against the
+sizes and SHA-256 recorded in \code{tools/fetch\_parquet.py}:
+\begin{itemize}
+\item \code{train-00000-of-00002.parquet}: $156\,987\,808$ bytes, SHA-256
+\code{74da360f\dots cb9212};
+\item \code{train-00001-of-00002.parquet}: $157\,088\,770$ bytes, SHA-256
+\code{ba090ac3\dots d514f720}.
+\end{itemize}
+Everything else --- the world generator, the tokeniser, the model --- is in the
+repository; \code{python3 -m pytest tests/ -q} runs the 19 tests.
+
+\subsection{Machine}
+Two CPU cores, 5\,GB of memory, no GPU, no deep-learning framework. The world
+sweep of Section~\ref{sec:testbeds} is the long one (twenty worlds $\times$ three
+observation levels $\times$ eight thresholds); a four-million-token model builds
+in about three minutes and scores a $2\,000$-sentence block in about two.

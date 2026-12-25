@@ -1,0 +1,65 @@
+\section{Limitations and threats to validity}\label{sec:limits}
+
+\paragraph{The world is synthetic.}
+Uniform degree, four relations, entities that are three-syllable nonce words, no
+synonymy, no ambiguity, each fact stated at most once. A real dictionary has
+polysemy and many overlapping contexts; a real knowledge graph has uneven degree
+and aliases. The replication over two degrees and ten seeds bounds the sampling
+noise, not the model error. What the world isolates is the mechanism --- a table of
+stated relations, a closure the corpus never states --- and the price of reaching
+the closure by looping versus storing it; a harder world would add failures of
+observation and disambiguation, which are measured here only as $\mathrm{obs}$
+(Table~\ref{tab:composition}).
+
+\paragraph{Recall is a support measure.}
+A word in the state’s support is counted as reached, so recall of a beam-$2$
+three-hop state with $8$ words can be $1.00$ while the top-1 word is right much
+less often. The top-1 column of Table~\ref{tab:composition} is given for that
+reason: at $\mathrm{obs}=1.0$ and beam $2$, the top-1 answer is in the gold set
+$0.506$ of the time at one hop and $0.139$ at three, because the state spreads
+mass over all reachable words. A query layer that must return one word needs a
+ranking or a second pass; the controller narrows the beam at a measured recall
+cost (Table~\ref{tab:controller}).
+
+\paragraph{One corpus family.}
+The language-model arm reads WikiText-103 raw-v1, two shards of the same crawl, in
+one tokenisation ($20\,000$ words, $8.2\%$ of test tokens unknown at one million
+tokens). Two shards and two blocks each replicate the size trend but do not
+substitute for a second domain (code, speech, dialogue); the claim about text is
+about $n$-gram text on one corpus. The vocabulary is rebuilt per arm, so the
+arms are three different dictionaries: the comparison is of three models built by
+the same procedure, not of one model on three corpus sizes. The out-of-vocabulary
+rate and the back-off breakdown (Section~\ref{sec:lm}) are the parts of the
+perplexity that smoothing cannot touch.
+
+\paragraph{The test blocks are near the training prefix.}
+Block~A begins where the four-million-token prefix ends, in the shard’s article
+order, and the boundary can fall inside an article: this happens for $2.0\%$ of
+block~A on shard 00 and $10.7\%$ on shard 01, and for nothing in block~B
+(Section~\ref{sec:lm}). A continuation of a training article would be the usual
+within-domain effect of any sentence split; the effect is not visible here ---
+block~A is the easier block on shard 00 and the harder one on shard 01 --- but it
+is why both blocks are reported.
+
+\paragraph{The controller was tuned per observation level.}
+The gate and stop were chosen on the tuning seeds at each $\mathrm{obs}$
+separately; a deployment would not know $\mathrm{obs}$ in advance. The difference
+between the chosen thresholds at $0.8$ and $0.5$ is in
+Section~\ref{sec:controller}: where they coincide, one threshold carries across
+levels; where they do not, the held-out number is a per-level upper bound on what a
+single threshold would give.
+
+\paragraph{What a read is.}
+One page is one read, the file sits behind a pager, and the operating system’s
+page cache is not modelled: a warm file would be cheaper in wall-clock time but the
+same number of logical reads. The cache of the language-model arm is $256$ pages
+($1\,$MB) and the cold number is reported beside it. Bytes are file sizes on disk.
+Timing (seconds) is reported in the \code{eval/} files for reproduction but no
+throughput claim is made: the point of the accounting is that it does not depend on
+how fast the disk is.
+
+\paragraph{No learning.}
+The discount values on the language-model arm are fitted on a $5\%$ fold; the
+world uses the fixed $3/4$. Nothing else in the model is fitted, and the loop adds
+no parameters. The paper therefore cannot say how a learned loop would compare; it
+says what a frozen one does.

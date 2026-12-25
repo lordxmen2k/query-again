@@ -1,0 +1,62 @@
+{
+ "shard_00": {
+  "shard": "00",
+  "sentences": 300352,
+  "tokens": 6013254,
+  "k4": 199842,
+  "blocks": {
+   "A": {
+    "start": 199842,
+    "sentences": 2000,
+    "in_train_article": 41,
+    "share": 0.0205,
+    "distinct_articles": 15,
+    "first_article": "Ach Gott , wie manches Herzeleid , BWV 3",
+    "first_article_starts_before_block": 199811,
+    "first_article_in_train": true,
+    "train_articles": 1372
+   },
+   "B": {
+    "start": 229842,
+    "sentences": 2000,
+    "in_train_article": 0,
+    "share": 0.0,
+    "distinct_articles": 19,
+    "first_article": "River Don Navigation",
+    "first_article_starts_before_block": 229682,
+    "first_article_in_train": false,
+    "train_articles": 1372
+   }
+  }
+ },
+ "shard_01": {
+  "shard": "01",
+  "sentences": 301380,
+  "tokens": 6041851,
+  "k4": 198655,
+  "blocks": {
+   "A": {
+    "start": 198655,
+    "sentences": 2000,
+    "in_train_article": 213,
+    "share": 0.1065,
+    "distinct_articles": 16,
+    "first_article": "Empress Matilda",
+    "first_article_starts_before_block": 198465,
+    "first_article_in_train": true,
+    "train_articles": 1307
+   },
+   "B": {
+    "start": 228655,
+    "sentences": 2000,
+    "in_train_article": 0,
+    "share": 0.0,
+    "distinct_articles": 14,
+    "first_article": "Body Talk Pt . 2",
+    "first_article_starts_before_block": 228638,
+    "first_article_in_train": false,
+    "train_articles": 1307
+   }
+  }
+ }
+}

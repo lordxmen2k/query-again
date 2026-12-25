@@ -1,0 +1,83 @@
+\section{The model and its price}\label{sec:setting}
+
+\subsection{One file, one pager}
+A model is one file of 4\,KiB pages. Page~0 holds a header; the rest holds three
+bulk-loaded B+trees --- a dictionary (word $\to$ id), an inverse table (id $\to$
+word) and an association table (context $\to$ list of successor counts) --- and two
+dense arrays of $4$-byte counters: the unigram counts $c(w)$ and the continuation
+counts $N_{1+}(\cdot\,w)$. Values longer than 192 bytes live in page chains. Every
+byte the model reads is read through \code{Pager.read}, which is the only way to
+touch the file and counts the page; a bounded cache is served on top of it and its
+hits are counted separately, so a query can be reported both cold (every page a
+read) and cached. Contexts are one or two words, so the association table is
+keyed by the bigram $b$ and the trigram $(a,b)$, each holding the list of
+$(w, c(a,b,w))$ that the corpus wrote. A corpus is read once, in one pass; the
+tables are written in the order the tree builder asks for them.
+
+\subsection{The read-out}
+The default read-out is interpolated absolute discounting (Kneser--Ney) over the
+three orders, with absolute discounts $D_3$ and $D_2$:
+\begin{align}
+p_1(w) &= \frac{N_{1+}(\cdot\,w)}{N_{1+}(\cdot\,\cdot)},\label{eq:p1}\\
+p_2(w\mid b) &= \frac{\max(c(b,w)-D_2,\,0)}{c(b)}\nonumber\\
+  &\quad + \frac{D_2\,N_{1+}(b,\cdot)}{c(b)}\,p_1(w),\label{eq:p2}\\
+p_3(w\mid a,b) &= \frac{\max(c(a,b,w)-D_3,\,0)}{c(a,b)}\nonumber\\
+  &\quad + \frac{D_3\,N_{1+}(a,b,\cdot)}{c(a,b)}\,p_2(w\mid b),\label{eq:p3}
+\end{align}
+and $p(w\mid a,b)$ is $p_3$ when the key $(a,b)$ exists, $p_2$ when the bigram key
+$b$ exists, and $p_1$ otherwise. $N_{1+}(\cdot\,w)$ is how many distinct words
+precede $w$; $N_{1+}(a,b,\cdot)$ is the length of the stored successor list and
+$c(a,b)$ the sum of its counts, both of which the pager has already read, so a
+discounted read costs no more pages than a mixture read. Without a held-out fold
+$D_3=D_2=3/4$; with one the two discounts are fitted on the fold by grid search on
+its cross-entropy. The mixture read-out of the first build is kept as an
+ablation (\code{smoothing="interp"}): with $q_2(w\mid b)=c(b,w)/c(b)$ and
+$q_3(w\mid a,b)=c(a,b,w)/c(a,b)$ it reads
+$p_2=L_2 q_2+(1-L_2)p_1$ and $p_3=L_3 q_3+(1-L_3)p_2$, and its two weights are
+fitted the same way; $L_2=L_3=0$ is the unigram read-out and $L_3=0$, $L_2=0.5$
+an interpolated bigram.
+
+\subsection{The loop and its controller}
+A query is a start word $x_0$ and a list of relation words $r_1,\dots,r_h$. The loop
+begins with the one-word state $s_0=\{x_0\mapsto 1\}$ and hops the read-out:
+\begin{equation}
+s_t(y) \;\propto\; \sum_{x} s_{t-1}(x)\,p\bigl(y \mid (x, r_t)\bigr),
+\label{eq:loop}
+\end{equation}
+where a per-state-word beam of $b$ keeps the $b$ most probable successors $y$ of
+each context $(x,r_t)$ before mixing and renormalising. The answer is the top word of $s_h$
+(the state is a distribution over at most $b^h$ words, and its support is what a
+query returns). Nothing is trained by the loop; the file is frozen and the same
+pages are read at every hop.
+
+The controller changes two things and reads no page more.
+\emph{(i) An odds gate:} of the two best successors of $(x,r_t)$, keep the runner-up
+only when $p_2 \ge \rho\, p_1$ (the probability, not the rank), $\rho=0$ being the
+fixed beam of two and $\rho\ge 1$ the fixed beam of one.
+\emph{(ii) A stop on the prior:} if, after a hop that is not the last, the top word
+of the state is one of the relation words, the loop stops --- the read-out has
+fallen back to the prior and the path is broken (Section~\ref{sec:why}, P6).
+
+\input{fig_loop}
+
+\subsection{What a read is}
+A query is charged from its arrival as words to its answer as a word: the
+dictionary lookups of the start word and of each relation word, the page reads of
+the hops, and the inverse lookup of the answer word. Checking the answer against the
+gold set is evaluation, not query, and is not counted; the hops alone are reported
+separately as \emph{hop reads}. A hop over a state with $k$ words reads the
+trigram key of each of the $k$ contexts (a chain of several pages when the list is
+long) and then one page per word needed from the inverse table. With a $256$-page
+cache the second and later visits to the same context are hits; without a cache
+every visit is a read. The same accounting is used for the one-read table of
+Section~\ref{sec:world}: a lookup of one key costs the pages of that key’s chain
+plus the inverse lookup.
+
+\subsection{What is measured, and what is not}
+Perplexity is reported in the language-model arm only, because it is defined there:
+the negative log-probability of held-out tokens under the read-out. In the
+relational world the quantity is \emph{recall of the gold set}: the fraction of the
+words reachable in the full world that the state’s support contains, where the gold
+set is computed from the world, not from the sampled corpus; and the top-1 answer.
+Both are reported with page reads, because a read-out that answers by reading pages
+has a price that a perplexity cannot show.

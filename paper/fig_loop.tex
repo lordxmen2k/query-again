@@ -1,0 +1,22 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=3pt]},
+  box/.style={draw=accent, rounded corners=1.5pt, line width=0.6pt, inner sep=2.5pt, align=center},
+  filebox/.style={draw=black!55, rounded corners=1.5pt, line width=0.5pt, inner sep=3pt, align=center, fill=black!4},
+  lab/.style={font=\scriptsize\itshape, text=black!65}]
+\node[box] (q) at (0,0) {query\\$x_0$; $r_1\dots r_h$};
+\node[box] (hop) at (2.45,0) {hop $t$: read\\$p(\cdot\mid(x,r_t))$};
+\node[box] (st) at (4.75,0) {state $s_t$\\$\le b$ successors};
+\draw[->] (q) -- (hop);
+\draw[->] (hop) -- (st);
+\draw[->] (st.north) .. controls (4.75,0.95) and (2.45,0.95) .. node[lab, above]{next relation $r_{t+1}$} (hop.north);
+\node[filebox, text width=6.15cm] (file) at (2.4,-1.65) {\textbf{one file}, 4\,KiB pages: dictionary $\to$ id $\;\cdot\;$ id $\to$ word $\;\cdot\;$ context $\to$ successor counts $\;\cdot\;$ unigram $\;\cdot\;$ continuation};
+\node[lab, below=1pt of file] {every page is fetched through the pager and counted};
+\draw[->, accent] (file.north) .. controls (2.4,-0.6) .. node[lab, left, pos=0.5]{reads} (hop.south);
+\end{tikzpicture}
+\caption{The model and the loop. A query arrives as words and leaves as a word.
+Each hop reads the same frozen file with the context (state word, relation word)
+and replaces the state with the mixture of its best $b$ successors. Nothing in the
+loop is trained, and every page the read-out touches is counted.}
+\label{fig:loop}
+\end{figure}

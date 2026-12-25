@@ -1,0 +1,75 @@
+deg 2 seed 101 done (32 s)
+deg 2 seed 102 done (62 s)
+deg 2 seed 103 done (91 s)
+deg 2 seed 104 done (114 s)
+deg 2 seed 105 done (146 s)
+deg 2 seed 106 done (176 s)
+deg 2 seed 107 done (209 s)
+deg 2 seed 108 done (241 s)
+deg 2 seed 109 done (272 s)
+deg 2 seed 110 done (301 s)
+deg 3 seed 101 done (353 s)
+deg 3 seed 102 done (401 s)
+deg 3 seed 103 done (449 s)
+deg 3 seed 104 done (498 s)
+deg 3 seed 105 done (551 s)
+deg 3 seed 106 done (601 s)
+deg 3 seed 107 done (656 s)
+deg 3 seed 108 done (707 s)
+deg 3 seed 109 done (759 s)
+deg 3 seed 110 done (801 s)
+COMPOSITION (mean over 10 seeds, 95% t-interval)
+  d2 obs 1.0 beam 1: h=1 rec 0.500 [0.500,0.500] reads 9.0  h=2 rec 0.253 [0.251,0.254] reads 16.0  h=3 rec 0.128 [0.127,0.129] reads 23.0
+  d2 obs 1.0 beam 2: h=1 rec 1.000 [1.000,1.000] reads 9.0  h=2 rec 1.000 [1.000,1.000] reads 22.0  h=3 rec 1.000 [1.000,1.000] reads 46.9
+  d2 obs 1.0 beam 4: h=1 rec 1.000 [1.000,1.000] reads 9.0  h=2 rec 1.000 [1.000,1.000] reads 34.0  h=3 rec 1.000 [1.000,1.000] reads 82.9
+  d2 obs 0.8 beam 1: h=1 rec 0.480 [0.469,0.491] reads 9.0  h=2 rec 0.230 [0.222,0.238] reads 16.0  h=3 rec 0.109 [0.103,0.116] reads 23.0
+  d2 obs 0.8 beam 2: h=1 rec 0.791 [0.768,0.814] reads 9.0  h=2 rec 0.616 [0.587,0.645] reads 22.0  h=3 rec 0.501 [0.471,0.532] reads 44.9
+  d2 obs 0.8 beam 4: h=1 rec 0.791 [0.768,0.814] reads 9.0  h=2 rec 0.616 [0.587,0.645] reads 34.0  h=3 rec 0.501 [0.471,0.532] reads 74.0
+  d2 obs 0.5 beam 1: h=1 rec 0.355 [0.335,0.374] reads 9.0  h=2 rec 0.133 [0.121,0.144] reads 16.0  h=3 rec 0.054 [0.047,0.061] reads 23.0
+  d2 obs 0.5 beam 2: h=1 rec 0.464 [0.435,0.493] reads 9.0  h=2 rec 0.237 [0.212,0.262] reads 22.0  h=3 rec 0.122 [0.105,0.139] reads 40.0
+  d2 obs 0.5 beam 4: h=1 rec 0.464 [0.435,0.493] reads 9.0  h=2 rec 0.237 [0.212,0.262] reads 34.0  h=3 rec 0.122 [0.105,0.139] reads 64.8
+  d3 obs 1.0 beam 1: h=1 rec 0.333 [0.333,0.333] reads 9.0  h=2 rec 0.113 [0.112,0.113] reads 16.0  h=3 rec 0.040 [0.040,0.040] reads 23.0
+  d3 obs 1.0 beam 2: h=1 rec 0.667 [0.667,0.667] reads 9.0  h=2 rec 0.448 [0.446,0.449] reads 22.0  h=3 rec 0.309 [0.305,0.312] reads 46.8
+  d3 obs 1.0 beam 4: h=1 rec 1.000 [1.000,1.000] reads 9.0  h=2 rec 1.000 [1.000,1.000] reads 34.0  h=3 rec 1.000 [1.000,1.000] reads 112.2
+  d3 obs 0.8 beam 1: h=1 rec 0.332 [0.329,0.334] reads 9.0  h=2 rec 0.110 [0.109,0.111] reads 16.0  h=3 rec 0.039 [0.038,0.040] reads 23.0
+  d3 obs 0.8 beam 2: h=1 rec 0.635 [0.626,0.643] reads 9.0  h=2 rec 0.398 [0.391,0.405] reads 22.0  h=3 rec 0.265 [0.259,0.271] reads 46.7
+  d3 obs 0.8 beam 4: h=1 rec 0.804 [0.784,0.823] reads 9.0  h=2 rec 0.625 [0.608,0.642] reads 34.0  h=3 rec 0.528 [0.510,0.545] reads 93.0
+  d3 obs 0.5 beam 1: h=1 rec 0.295 [0.281,0.309] reads 9.0  h=2 rec 0.088 [0.084,0.093] reads 16.0  h=3 rec 0.026 [0.024,0.028] reads 23.0
+  d3 obs 0.5 beam 2: h=1 rec 0.465 [0.440,0.490] reads 9.0  h=2 rec 0.207 [0.193,0.220] reads 22.0  h=3 rec 0.099 [0.090,0.108] reads 43.0
+  d3 obs 0.5 beam 4: h=1 rec 0.512 [0.474,0.549] reads 9.0  h=2 rec 0.244 [0.223,0.266] reads 34.0  h=3 rec 0.127 [0.114,0.140] reads 72.2
+CONTROLLER (chosen on tuning seeds, scored on held-out seeds)
+  obs 1.0 chose rho=0.00
+    d2 pooled: beam2 rec 1.000 reads 26.26 | chosen rec 1.000 reads 26.26 | d_reads 0.00 [0.0, 0.0] d_recall 0.000
+      h=1 beam2 rec 1.000 reads 9.0 | chosen rec 1.000 reads 9.0
+      h=2 beam2 rec 1.000 reads 22.0 | chosen rec 1.000 reads 22.0
+      h=3 beam2 rec 1.000 reads 46.9 | chosen rec 1.000 reads 46.9
+    d3 pooled: beam2 rec 0.472 reads 26.24 | chosen rec 0.472 reads 26.24 | d_reads 0.00 [0.0, 0.0] d_recall 0.000
+      h=1 beam2 rec 0.667 reads 9.0 | chosen rec 0.667 reads 9.0
+      h=2 beam2 rec 0.448 reads 22.0 | chosen rec 0.448 reads 22.0
+      h=3 beam2 rec 0.309 reads 46.8 | chosen rec 0.309 reads 46.8
+  obs 0.8 chose rho=0.10+stop
+    d2 pooled: beam2 rec 0.635 reads 25.59 | chosen rec 0.635 reads 24.86 | d_reads -0.72 [-1.153694589660874, -0.2863054103391251] d_recall 0.000
+      h=1 beam2 rec 0.786 reads 9.0 | chosen rec 0.786 reads 9.0
+      h=2 beam2 rec 0.618 reads 22.0 | chosen rec 0.618 reads 21.5
+      h=3 beam2 rec 0.502 reads 44.9 | chosen rec 0.502 reads 43.2
+    d3 pooled: beam2 rec 0.428 reads 26.22 | chosen rec 0.428 reads 24.95 | d_reads -1.27 [-1.7678282983348637, -0.7721717016651382] d_recall 0.000
+      h=1 beam2 rec 0.633 reads 9.0 | chosen rec 0.633 reads 9.0
+      h=2 beam2 rec 0.399 reads 22.0 | chosen rec 0.399 reads 21.2
+      h=3 beam2 rec 0.261 reads 46.8 | chosen rec 0.261 reads 43.8
+  obs 0.5 chose rho=0.20+stop
+    d2 pooled: beam2 rec 0.259 reads 23.73 | chosen rec 0.259 reads 16.05 | d_reads -7.67 [-8.868704250219276, -6.471295749780728] d_recall 0.000
+      h=1 beam2 rec 0.451 reads 9.0 | chosen rec 0.451 reads 9.0
+      h=2 beam2 rec 0.232 reads 22.0 | chosen rec 0.232 reads 15.6
+      h=3 beam2 rec 0.107 reads 39.5 | chosen rec 0.107 reads 23.3
+    d3 pooled: beam2 rec 0.252 reads 24.96 | chosen rec 0.252 reads 19.79 | d_reads -5.16 [-5.876516516429992, -4.443483483570005] d_recall 0.000
+      h=1 beam2 rec 0.457 reads 9.0 | chosen rec 0.457 reads 9.0
+      h=2 beam2 rec 0.208 reads 22.0 | chosen rec 0.208 reads 18.2
+      h=3 beam2 rec 0.100 reads 43.1 | chosen rec 0.100 reads 31.6
+MORE CORPUS obs 0.4 h=2: one read 0.004 [0.002,0.006], compose 0.143 [0.130,0.155], reads 22.0
+MATERIALISED d2 h=1 keys x1.00 bytes x1.00
+MATERIALISED d2 h=2 keys x3.30 bytes x3.36
+MATERIALISED d2 h=3 keys x12.44 bytes x28.60
+MATERIALISED d3 h=1 keys x1.00 bytes x1.00
+MATERIALISED d3 h=2 keys x3.38 bytes x4.27
+MATERIALISED d3 h=3 keys x12.88 bytes x389.89
+seconds 800.8

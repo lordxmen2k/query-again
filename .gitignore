@@ -11,3 +11,4 @@ paper/*.toc
 paper/main.pdf
 paper/_*.stdout
 eval/*.npz
+build/_preview/

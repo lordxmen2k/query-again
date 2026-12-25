@@ -1,0 +1,44 @@
+\section{What was tried and did not work}\label{sec:negatives}
+
+The design of this study has negatives in it, and they are reported because they
+bound the claim.
+
+\emph{A gate on absolute confidence does not fire.} On a discounted read-out the
+top-1 mass of a stated fact is about $0.25$: most of the distribution is handed to
+the back-off by the discount. An absolute threshold of $0.5$ therefore never kept
+the runner-up and never pruned a beam. The ratio of the two best successors is the
+statistic that separates the two cases (Section~\ref{sec:why}, P7).
+
+\emph{Per-context discounts and the histogram estimate are worse here.} A discount
+$D=n_1/(n_1+2n_2)$ taken from the frequency-of-frequencies of the counts
+(textbook Ney estimation) is degenerate on a corpus of facts that states each
+fact once, and per-context Ney discounts were worse on the held-out fold than one
+global discount (Section~\ref{sec:lm} reports the read-out ablation that the
+discounting won: $355.2$ discounted against $376.7$ for the mixture). The world arm
+therefore uses the fixed $3/4$ rather than a fitted discount.
+
+\emph{The dev fold is optimistic and is not reported as a result.} A random fold of
+sentences shares articles with the table the model is built from, so its
+cross-entropy is lower than the test block’s. The fold is used to compare read-out
+variants and to fit the two discounts, and every number reported here is on the
+held-out block.
+
+\emph{More of the same corpus cannot compose.} Measured (Section~\ref{sec:world}):
+one-read recall on two-hop queries stays below $1\%$ at
+$40\%$ and $70\%$ of the facts, while the loop reaches $0.15$ and $0.45$. A bigger
+triple corpus is not a substitute for a hop.
+
+\emph{Looping text without an anchor is a cycle finder.} The unanchored map of the
+one-million-token arm has $14$ cycles and a single basin holding $99.8\%$ of the
+vocabulary (Section~\ref{sec:lm}). Whatever a loop over text does, it does not
+deepen the read-out.
+
+\emph{The tokeniser of the first build was wrong.} It matched token strings after
+lowercasing and turned the corpus marker \code{<unk>} into the word “unk”. The
+marker is now the model’s unknown token, not a row in the dictionary, and a test
+pins it.
+
+\emph{The controller saves nothing when every read-out is a tie.} At
+$\mathrm{obs}=1.0$ every stated context has exactly $d$ successors of equal count,
+the odds gate keeps the runner-up at every $\rho\le 1$, and the stop never fires:
+reads are unchanged. The gate is a remedy for observation, not a general speed-up.

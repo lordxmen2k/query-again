@@ -1,0 +1,194 @@
+\section{What the loop composes, and what a hop costs}\label{sec:world}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}cccrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{$h=1$} & \multicolumn{2}{c}{$h=2$} & \multicolumn{2}{c}{$h=3$} & \multicolumn{2}{c}{top-1 in gold}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}
+$d$ & obs & beam & recall & reads & recall & reads & recall & reads & $h=1$ & $h=3$ \\
+\midrule
+2 & 1.0 & 1 & 0.500 & 9.0 & 0.253 & 16.0 & 0.128 & 23.0 & 1.000 & 1.000 \\
+2 & 1.0 & 2 & 1.000 & 9.0 & 1.000 & 22.0 & 1.000 & 46.9 & 1.000 & 1.000 \\
+2 & 1.0 & 4 & 1.000 & 9.0 & 1.000 & 34.0 & 1.000 & 82.9 & 1.000 & 0.155 \\
+2 & 0.8 & 1 & 0.480 & 9.0 & 0.230 & 16.0 & 0.109 & 23.0 & 0.960 & 0.856 \\
+2 & 0.8 & 2 & 0.791 & 9.0 & 0.616 & 22.0 & 0.501 & 44.9 & 0.960 & 0.911 \\
+2 & 0.8 & 4 & 0.791 & 9.0 & 0.616 & 34.0 & 0.501 & 74.0 & 0.960 & 0.844 \\
+2 & 0.5 & 1 & 0.355 & 9.0 & 0.133 & 16.0 & 0.054 & 23.0 & 0.709 & 0.423 \\
+2 & 0.5 & 2 & 0.464 & 9.0 & 0.237 & 22.0 & 0.122 & 40.0 & 0.709 & 0.497 \\
+2 & 0.5 & 4 & 0.464 & 9.0 & 0.237 & 34.0 & 0.122 & 64.8 & 0.709 & 0.457 \\
+\midrule
+3 & 1.0 & 1 & 0.333 & 9.0 & 0.113 & 16.0 & 0.040 & 23.0 & 1.000 & 1.000 \\
+3 & 1.0 & 2 & 0.667 & 9.0 & 0.448 & 22.0 & 0.309 & 46.8 & 1.000 & 1.000 \\
+3 & 1.0 & 4 & 1.000 & 9.0 & 1.000 & 34.0 & 1.000 & 112.2 & 1.000 & 0.842 \\
+3 & 0.8 & 1 & 0.332 & 9.0 & 0.110 & 16.0 & 0.039 & 23.0 & 0.995 & 0.973 \\
+3 & 0.8 & 2 & 0.635 & 9.0 & 0.398 & 22.0 & 0.265 & 46.7 & 0.995 & 0.993 \\
+3 & 0.8 & 4 & 0.804 & 9.0 & 0.625 & 34.0 & 0.528 & 93.0 & 0.995 & 0.835 \\
+3 & 0.5 & 1 & 0.295 & 9.0 & 0.088 & 16.0 & 0.026 & 23.0 & 0.886 & 0.650 \\
+3 & 0.5 & 2 & 0.465 & 9.0 & 0.207 & 22.0 & 0.099 & 43.0 & 0.886 & 0.771 \\
+3 & 0.5 & 4 & 0.512 & 9.0 & 0.244 & 34.0 & 0.127 & 72.2 & 0.886 & 0.669 \\
+\bottomrule
+\end{tabular}
+\caption{The loop on the relational world: recall of the gold set, page reads per
+query, and whether the top-1 word is in the gold set. Means over ten worlds at
+each $(d,\mathrm{obs})$ (120 queries per world); $95\%$ $t$-intervals are in
+\code{eval/seeds.json}. $d$ is the degree, obs the fraction of facts stated,
+beam the number of successors kept per state word. Reads include the dictionary
+lookups of the query words and the inverse lookup of the answer word.}
+\label{tab:composition}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig_composition.pdf}
+\caption{The loop composed over twenty worlds. (a) Recall of the gold set against
+depth, beam 2, at the three observation levels and both degrees (mean of ten
+worlds, $95\%$ $t$-intervals). (b) Page reads per query against depth for beams 1,
+2 and 4 with every fact stated.}
+\label{fig:composition}
+\end{figure*}
+
+\subsection{The loop composes stated relations}
+Table~\ref{tab:composition} and Figure~\ref{fig:composition} are the first
+result. With every fact stated
+($\mathrm{obs}=1.0$), degree $2$ and a beam of $2$ --- one for the top word and one
+for its rival --- recall of the gold set is $1.000$ at one, two and three hops,
+with the $95\%$ interval $[1.000,1.000]$ at each depth over the ten worlds, and
+reads are $9.0$, $22.0$ and $46.9$ per query (pooled mean $26.1$, interval
+$[25.1,27.2]$). A beam of one keeps a single path and gives $0.500$, $0.253$ and
+$0.128$ at $9.0$, $16.0$ and $23.0$ reads: the second successor is half the answer.
+The mechanism is Proposition~P2: with the beam at least the stated branching, the
+state after $t$ hops is the reachable set itself, so the evidence is exact.
+
+The degree-$3$ block shows what “at least the stated branching” means. A beam of
+$2$ cannot keep three stated successors and recall falls to $0.667$, $0.448$ and
+$0.309$, while a beam of $4$ restores $1.000$ at every depth and costs $9.0$,
+$34.0$ and $112.2$ reads. The beam is not a free dial in either direction: with
+degree $2$ at $\mathrm{obs}=0.8$, a beam of $4$ gives \emph{the same recall} as a
+beam of $2$ at every hop ($0.791$, $0.616$, $0.501$) and reads $74.0$ instead of
+$44.9$ at three hops, while the top-1 answer is in the gold set less often
+($0.844$ against $0.911$). A wider beam than the stated branching buys nothing
+and can cost the answer: at degree $2$, $\mathrm{obs}=1.0$ and three hops, a beam
+of $4$ keeps the whole gold set in its support (recall $1.000$) yet its top-1 word
+is in the gold set only $0.155$ of the time, because the extra successors of each
+hop are back-off words that grow into rivals over three hops. The support is what
+the loop guarantees; the ranking is a separate question (Section~\ref{sec:limits}).
+
+Observation is the failure mode, and it is measured, not assumed. Gold is the
+reachability of the full world, so a fact the corpus did not state remains in
+gold. At $\mathrm{obs}=0.8$ recall at beam $2$ is $0.791$ $[0.768,0.814]$,
+$0.616$ $[0.587,0.645]$ and $0.501$ $[0.471,0.532]$; at $\mathrm{obs}=0.5$ it is
+$0.464$ $[0.435,0.493]$, $0.237$ $[0.212,0.262]$ and $0.122$ $[0.105,0.139]$. More
+depth multiplies the chance of a missing hop, and no beam width recovers a
+sentence the corpus never wrote.
+
+\subsection{The price of a hop is the closure}
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$h$ & keys & bytes & 1 read & loop $b{=}2$ & loop $b{=}4$ \\
+\midrule
+1 & 1\,897 & 114\,688 & 9.0 & 9.0 & 9.0 \\
+2 & 6\,259 & 385\,024 & 9.0 & 22.0 & 34.0 \\
+3 & 23\,656 & 3\,280\,896 & 14.0 & 46.9 & 82.9 \\
+\midrule
+\multicolumn{6}{@{}l}{relative to the base table, mean of 10 worlds}\\
+1 & --- & --- & \multicolumn{3}{c}{keys $\times 1.00$, bytes $\times 1.00$} \\
+2 & --- & --- & \multicolumn{3}{c}{keys $\times 3.30$, bytes $\times 3.36$} \\
+3 & --- & --- & \multicolumn{3}{c}{keys $\times 12.44$, bytes $\times 28.60$} \\
+\midrule
+\multicolumn{6}{@{}l}{$d=3$: keys $\times 3.38$, $\times 12.88$; bytes $\times 4.27$, $\times 389.89$}\\
+\bottomrule
+\end{tabular}
+\caption{A table that stores the compositions answers each query in one read.
+Top block: the exploratory world ($d=2$, all facts stated), the composed tables
+of depth 1, 2, 3 and the reads of a query at that depth --- one read of the
+composed key at beam $2^h$, against the loop at beams $2$ and $4$. Bottom: the
+same tables’ size, mean over the ten worlds of the sweep; degree 3 is one line
+because the composed table is not queried there.}
+\label{tab:price}
+\end{table}
+
+Stating the compositions is the alternative to looping, and it is what the file
+can be made to hold instead. For each entity $x$ and each relation sequence of
+length $h$ one writes the sentences “$x\ \sigma\ z$” for every reachable $z$, with
+$\sigma$ a new word for the sequence. The query then becomes a single lookup. On
+the exploratory world, one read of the composed key answers a query at depth 1,
+2 and 3 in $9.0$, $9.0$ and $14.0$ reads, against $9.0$, $22.0$ and $46.9$ for the
+loop at beam $2$ and $9.0$, $34.0$ and $82.9$ at beam $4$
+(Table~\ref{tab:price}, Figure~\ref{fig:price}). The table that makes this possible
+holds $1\,897$, $6\,259$ and $23\,656$ keys at the three depths: $3.30$ and
+$12.44$ times the base table at depths 2 and 3, with $95\%$ intervals
+$[3.29,3.30]$ and $[12.41,12.47]$ over the sweep. Bytes grow faster than keys,
+because a key at depth $h$ stores a list of up to $d^h$ words: $3.36$ and $28.60$
+times at depths 2 and 3. At degree $3$ the same construction gives $3.38$ and
+$12.88$ times the keys and $4.27$ and $389.89$ times the bytes. The exchange rate
+is therefore not a matter of taste: a hop replaces a table whose keys multiply by
+about $|R|^h$ and whose bytes at depth three are $29$ (degree 2) or $390$ (degree
+3) times the base table, and it spends reads that grow with the reachable set at
+each hop --- $46.9$ reads at depth 3 against $14.0$ for one lookup.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig_price.pdf}
+\caption{The price of a hop. (a) Size of a table that stores the compositions,
+relative to the base table, against depth, for both degrees (mean of ten worlds,
+$95\%$ $t$-intervals, log scale). (b) Reads per query against depth: the loop at
+beams 2 and 4 (sweep means, degree 2, all facts stated) against one read of the
+composed key at beam $2^h$ (exploratory world).}
+\label{fig:price}
+\end{figure*}
+
+\subsection{More corpus of the same form cannot compose}
+More facts do not change that. At $\mathrm{obs}=0.4$ on two-hop queries, one read
+--- the best a one-hop read-out can do --- reaches a gold word with recall
+$0.004$ $[0.002,0.006]$ over the twenty worlds of the sweep, where the loop
+reaches $0.143$ $[0.130,0.155]$ at $28.4$ reads; on the exploratory world the same
+contrast at $40\%$ and $70\%$ of the facts is $0.004$ against $0.149$ and $0.008$
+against $0.455$. Proposition~P4 says why: the answer of a two-hop query is a word
+that no fact sentence ever wrote after the context $(x,r)$, so no number of facts
+of that form creates the key. The language-model arm is the contrast case: there
+more text does lower the read-out’s test perplexity, from $355.2$ to $306.1$ to
+$274.2$ (Section~\ref{sec:lm}), because a distribution estimated from text is
+limited by evidence rather than by which sentences exist.
+
+\subsection{A miss returns the prior, and what the top-1 mass says}
+If a fact was not stated, the key is absent and the read-out returns the lower
+order. In the exploratory world at $\mathrm{obs}=0.8$, $26$ of the $800$ entity
+$\times$ relation contexts are missing, and in all $26$ the top-1 answer is the
+relation word itself ($26$ of $26$, the word \code{taves}) --- Proposition~P6: the
+relation word follows every entity, so it has the highest continuation count, and
+the read-out cannot tell “no path was stated” from “the path is the prior”. The
+miss is visible in the query transcript of Appendix~\ref{app:cli}: the second
+query asks \code{vibam sarek} at $\mathrm{obs}=0.8$ and the answer is the relation
+word \code{taves} with mass $0.506$ --- the prior, returned as a word.
+
+Figure~\ref{fig:calibration} is the same fact seen as a reliability diagram over
+all twenty worlds ($822$ two-hop queries at each of $\mathrm{obs}=0.8$ and
+$0.5$; the top-1 word is in the gold set for $0.956$ of them at $\mathrm{obs}=0.8$
+and $0.693$ at $\mathrm{obs}=0.5$). The top-1 mass is not a calibrated probability and the expected
+calibration error is large ($0.545$ at $\mathrm{obs}=0.8$, $0.161$ at
+$\mathrm{obs}=0.5$), because the mass is the weight of one word in a mixture, not
+a forecast of correctness. Its useful content is one bit: a bin at mass
+$0.45$--$0.55$ marks a context with two stated successors of equal count, and
+there the top-1 word is the right one only $0.883$ of the time at $\mathrm{obs}=0.8$
+($n=309$) and $0.475$ at $\mathrm{obs}=0.5$ ($n=480$); outside that band the
+answer is right in every bin ($n=424$ and $120$ below it, $89$ and $222$ above
+it). Confidence marks a \emph{tie}, not a probability --- which is why the
+controller of Section~\ref{sec:controller} gates on the ratio of the two best
+successors.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\columnwidth]{../figures/fig_calibration.pdf}
+\caption{Reliability of the state’s top-1 mass on two-hop queries (beam 2, mean
+of 20 worlds). Points are bins of the top-1 mass; error bars are binomial. The
+band at $0.5$ is a tie between two stated successors and is the only band where
+the top-1 answer is not near-certain. Numbers beside points are bin counts.}
+\label{fig:calibration}
+\end{figure}

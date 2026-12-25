@@ -1,0 +1,101 @@
+\section{Why the loop behaves as it does}\label{sec:why}
+
+Seven statements say what the measurements mean. Each is about what a table of
+statements can hold and what a query costs; none is a law about learning, and each
+names the measurement it stands on.
+
+\paragraph{P1. One read answers one step.}
+Every successor list the file holds comes from a sentence of the corpus: its
+entries are the words that were written immediately after the context’s words in
+some sentence. When the corpus states only the facts “$x\ r\ y$”, the successors of
+the context $(x,r)$ are exactly the stated $y$ of that pair --- one relation step
+--- and no key $(x,r)$ holds a two-step answer unless the corpus happens to state
+it as a fact. This is about mass, not about exact zero: the back-off puts positive
+probability on every word of the vocabulary, so a one-read query on an $h$-hop
+question returns \emph{something}, just not the closure (Section~\ref{sec:world},
+Table~\ref{tab:composition}).
+
+\paragraph{P2. The depth a read-out needs is the length of the composition the corpus does not state.}
+With every fact stated and a beam at least as wide as the degree, the loop’s state
+after $t$ hops is exactly $\mathrm{Reach}_W(x_0,r_1,\dots,r_t)$. Induction on $t$:
+hop $t$ reads the context $(y,r_t)$ for every $y$ in the state; each key exists in
+the corpus, its stored successors are exactly the edges of $y$ under $r_t$, the
+discounting keeps them above the back-off mass, and the beam is at least their
+number, so every successor is kept and nothing else is. Measured at degree $2$:
+recall $1.00$ at one, two and three hops at beam $2$; a beam of $1$ keeps a single
+path and gives $0.50$, $0.25$, $0.13$. Consequently the depth is not a function of
+corpus size: a corpus of triples states no chain of length two, and no amount of
+it creates one (P4).
+
+\paragraph{P3. The price of a hop is the closure.}
+The materialised alternative states the compositions. For each entity $x$ and each
+relation sequence $\sigma$ of length $h$ it writes one sentence “$x\ \sigma\ z$”
+for every $z\in\mathrm{Reach}_W(x,\sigma)$, where $\sigma$ is a new word for the
+sequence. The table has one trigram key per $(x,\sigma)$: at most $|E|\,|R|^h$
+keys plus $|R|^h$ new dictionary words. One read of that key answers a query at
+depth $h$. The loop keeps the same table at every depth and its reads grow with
+the reachable set at each hop, because the final hop alone reads the key of every
+entity in the state before it. One read of a composed key must return up to $d^h$
+words, which is why its fastest beam is wider than the loop’s. The exchange rate
+is therefore: one hop replaces a table whose keys multiply by $|R|^h$ and whose
+bytes at depth three are $28.6\times$ the base table, and it spends a number of
+page reads that is linear in the reachable set
+(Table~\ref{tab:price}, Figure~\ref{fig:price}).
+
+\paragraph{P4. More corpus of the same form cannot compose.}
+Adding facts to a triple corpus adds keys of the same three forms --- trigram keys
+$(x,r)$ and $(r,y)$ and the end-of-sentence keys — and no key $(x,r)\to z$ for an
+answer $z$ two hops away, because no fact sentence writes $z$ after $(x,r)$.
+Measured on two-hop queries at $40\%$ and $70\%$ of the facts, the best one-read
+recall is $0.004$ and $0.008$, where the loop reaches $0.149$ and $0.455$; over
+twenty worlds at $40\%$ the one-read mean is $0.004$ against $0.14$ for the loop
+(Section~\ref{sec:world}). The contrast with text is the point: on the
+language-model arm more text lowers the test perplexity, $355.2\to306.1\to274.2$
+from one to two to four million tokens, because there the read-out is estimating
+a distribution from a sample and more sample is more evidence. A lookup read-out on
+a relational world is limited by \emph{which sentences exist}, not only by how many.
+
+\paragraph{P5. The loop needs an anchor; text without one is a cycle finder.}
+On the world the loop is a family of maps indexed by the relation word,
+$f_r(w)=$ the read-out of $w$ with $r$. The query supplies the index $r$ at every
+hop, which is why hop $t$ can ask a different relation from hop $t-1$. Free text
+supplies no relation word. With the one-word context the loop is the single map
+$f(w)=\arg\max_y p(y\mid w)$ on a finite vocabulary, and every orbit of a finite
+map ends in a cycle. Measured on the one-million-token arm, from all $19\,997$
+vocabulary words: $14$ cycles, longest $4$, longest transient $10$, mean transient
+$2.37$, and $99.8\%$ of the vocabulary flows into one $4$-cycle,
+$\text{the}\to\text{first}\to\text{time}\to\text{of}\to\text{the}$
+(Section~\ref{sec:lm}). In $30.4\%$ of the words the unmasked argmax is a special
+token, which the read-out masks. So looping the read-out on text does not deepen
+it; the loop is a query mechanism and its depth is the number of relations asked
+of it.
+
+\paragraph{P6. A miss is indistinguishable from the prior.}
+If a fact was not stated, the key $(x,r)$ is absent and the read-out returns the
+lower order’s distribution --- $p(\cdot\mid r)$ from the bigram table, spread by
+the continuation unigram. In this world the relation word has the highest
+continuation count, since it follows every entity, so the top-1 answer for a
+missing $(x,r)$ is the relation word itself: in $26$ of $26$ missing contexts at
+$80\%$ of the facts. The model cannot tell “no path was stated” from “the path is
+the prior”. Abstention is therefore a rule of the query layer, not a property of
+the read-out: the controller’s stop rule fires on it, and the query command
+abstains with no answer when a word of the query is not in the dictionary.
+
+\paragraph{P7. The gate is on the odds, not on a confidence.}
+A beam is a bet on the read-out’s second choice. The gate keeps the runner-up only
+when its probability is at least $\rho$ times the top word’s. The criterion is a
+ratio because the absolute top-1 probability of a discounted read-out is not a
+confidence: a context with a single successor still leaves most of its mass on the
+back-off (the top-1 mass is about $0.25$ on a stated fact in this world), so an
+absolute threshold of $0.5$ never fires. The ratio is scale free, it does not
+depend on how much of the distribution the discounting hands to the back-off, and
+it reads nothing extra, because the distribution is already in hand when the beam is
+chosen (Section~\ref{sec:controller}).
+
+\paragraph{What the propositions do not say.}
+They do not claim that a lookup read-out is a good language model, nor that a
+loop is a substitute for depth in a trained network. They say where the loop’s
+answers come from (P1, P2), what they cost (P3), why more of the same text-like
+evidence cannot replace them (P4), why an anchor is necessary for the loop to be a
+query rather than an iteration (P5), what a miss looks like (P6), and why the
+controller’s statistic is a ratio (P7).

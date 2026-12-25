@@ -1,0 +1,81 @@
+\section{Testbeds and protocol}\label{sec:testbeds}
+
+\subsection{The relational world}
+A world is a directed, typed multi-graph. It has $200$ entity words (three
+syllables drawn from fixed lists, with a blocklist of strings that spell unwanted
+words), four relation words, and for every entity $x$ and relation $r$ a tuple of
+$d$ distinct successor entities $d\in\{2,3\}$ --- the degree. The gold answer of a
+query $(x_0,r_1,\dots,r_h)$ is $\mathrm{Reach}_W(x_0,r_1,\dots,r_h)$, computed by
+walking the full world, never by looking at the table. The corpus states each fact
+$(x,r,y)$ independently with probability $\mathrm{obs}$, in a random order, as
+the three-word sentence “$x\ r\ y\ .$”. The model is built from that text with the
+back-off of Section~\ref{sec:setting} and vocabulary $2\,000$ (every word of the
+world fits); no dev fold is used, because a corpus of facts states each fact once
+and the histogram estimate of the discount is degenerate on it, so $D_3=D_2=3/4$
+throughout. Queries are drawn uniformly: a start entity, $h\in\{1,2,3\}$ relation
+words with repetition allowed, redrawn until the gold set is non-empty; $120$ per
+world.
+
+The design makes observation the failure mode on purpose. Gold is the reachable
+set of the full world, so a fact the corpus never stated is still in gold; at
+$\mathrm{obs}=0.8$ an ideal read-out of the stated facts can still reach at most
+the stated paths, and recall below $1$ is the price of the missing sentence, not of
+the estimator. Every number is the mean of per-query values.
+
+\emph{Replication.} Ten world seeds $101\dots110$, degree $d\in\{2,3\}$, and
+$\mathrm{obs}\in\{1.0,0.8,0.5\}$: twenty worlds per observation level. For each
+world the corpus draw has its own seed ($\text{seed}+1\,000$) and the queries their
+own ($\text{seed}+50$). Seeds $101\dots105$ choose the controller’s threshold and
+seeds $106\dots110$ are held out. A separate exploratory world (seed $0$, degree
+$2$, $180$ queries, seeds listed in \code{eval/world.json}) carries the
+experiments reported once: the materialised table’s page reads, the miss
+inspection, and the calibration bins; the sweep repeats the materialised table’s
+\emph{size} across seeds without querying it, and the calibration bins are
+recomputed over all twenty worlds (\code{eval/calibration.json}).
+
+\subsection{The language-model arm}
+The corpus is WikiText-103 raw-v1 \cite{merity}, the two training shards of the
+Hugging Face mirror (156\,987\,808 and 157\,088\,770 bytes; both downloaded whole
+and checked against the size and SHA-256 the mirror records). From each shard the
+first $120\,000$ rows are read with polars and tokenised here: lowercase runs of
+\code{[a-z0-9']}, sentence boundaries at \code{.} \code{!} \code{?} and newlines, the
+corpus marker \code{<unk>} mapped to the model’s unknown token rather than to the
+three letters. The vocabulary is the $20\,000$ most frequent training words; the
+rest, and the marker, are the unknown token. An arm of $M$ tokens is the first
+$M$ tokens of the sentence-aligned stream, $M\in\{1,2,4\}$ million; a random $5\%$
+fold of its sentences (seed $0$) fits the discounts $D_3,D_2$, the tables are built
+from the remaining $95\%$, and the fold is never scored. The vocabulary is built
+from the training fold as well.
+
+The test block of shard 00 is the $2\,000$ sentences that follow the $4$-million
+prefix --- the sentences from index $199\,842$ of its $300\,352$ --- held out from
+every arm: block~A, $38\,184$ tokens. Block~B is $30\,000$ sentences further on
+($42\,102$ tokens at index $229\,842$). Shard 01 is the whole protocol again: its
+own stream, its own $4$-million prefix (block~A after it) and its own block~B at
+the same offset. Four held-out blocks in all: two shards $\times$ two blocks, and
+the size trend is asked whether it reproduces on all four. Perplexity is
+$\exp(\text{nats}/\text{tokens})$ with the sentence end token counted, as in the
+earlier work~\cite{prior} and in the $n$-gram literature~\cite{kn95,chen98,kenlm}.
+
+\subsection{Intervals, thresholds, and what is chosen where}
+All world numbers are means of per-query values, averaged to a per-seed mean and
+then to a mean over seeds; the interval is the $95\%$ $t$-interval over the
+seed-level means ($n=10$ for a fixed policy; $n=5$ for a held-out controller
+comparison), with the standard error of the mean as the unit. The controller’s
+threshold $\rho$ and the stop rule are chosen on the tuning seeds by one stated
+criterion --- the fewest reads per query whose recall is at least $98\%$ of the
+fixed beam of two on the same tuning seeds --- and then scored, unaltered, on the
+held-out seeds; the comparison is the paired difference across seeds between the
+chosen policy and beam two. Nothing is selected on the held-out half. Language-model
+numbers carry no interval: a block is scored once, and replication (two blocks, two
+shards) is the uncertainty statement.
+
+\subsection{Machine, determinism, availability}
+Everything ran on a CPU-only sandbox: two cores, 5\,GB of memory, no GPU and no
+deep-learning framework (NumPy, SciPy, Matplotlib, polars). Seeds are fixed in the
+scripts and recorded in the \code{eval/} files; every table the model reads is
+checked against brute-force counts in the tests; the read-out formulas of
+Equations~\ref{eq:p1}--\ref{eq:p3} are checked against direct computation on small
+tables. The repository holds the model, the inference layer, the tests and the
+scripts that write every number quoted here; Appendix~\ref{app:cli} lists the
+commands.

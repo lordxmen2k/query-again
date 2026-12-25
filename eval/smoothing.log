@@ -1,0 +1,19 @@
+train tokens 950602 dev 2478 sentences bi types 351950 tri types 685535
+/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/query-again/tools/probe_smoothing.py:146: RuntimeWarning: invalid value encountered in divide
+  dn2 = np.where(n12 + 2 * n22 > 0, n12 / (n12 + 2 * n22), 0.75)
+/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/query-again/tools/probe_smoothing.py:147: RuntimeWarning: invalid value encountered in divide
+  dn3 = np.where(n13 + 2 * n23 > 0, n13 / (n13 + 2 * n23), 0.75)
+modified KN discounts: bigram D1,D2,D3+ [0.8, 0.95, 0.95] trigram [0.85, 0.95, 0.95]
+fitted single D: 0.85
+unigram raw                                dev ppl  1031.35
+unigram cont                               dev ppl  1270.16
+bigram KN D=0.50                           dev ppl   327.90
+trigram KN D=0.50                          dev ppl   322.16
+bigram KN D=0.75                           dev ppl   315.86
+trigram KN D=0.75                          dev ppl   273.03
+bigram KN D=0.86                           dev ppl   318.85
+trigram KN D=0.86                          dev ppl   267.38
+trigram per-context Ney                    dev ppl   327.48
+trigram modified KN                        dev ppl   264.96
+trigram KN fit (dev)                       dev ppl   267.41
+trigram KN D=0.75, raw unigram backoff     dev ppl   285.02

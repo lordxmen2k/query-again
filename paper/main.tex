@@ -1,0 +1,106 @@
+% Query Again: What a Looped Read-Out Composes, and What a Hop Costs
+% Two-column manuscript.  Build: sh build.sh
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[letterpaper,left=1.25in,right=1.25in,top=1in,bottom=1.05in,columnsep=0.28in]{geometry}
+\usepackage{fontspec}
+\setmainfont{Bitstream Charter}
+\setsansfont{Barlow}
+\setmonofont{Source Code Pro}[Scale=0.84]
+\usepackage{unicode-math}
+\setmathfont{STIX Two Math}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{accent}{HTML}{1F5C99}
+\definecolor{muted}{HTML}{666666}
+\color{ink}
+
+\captionsetup{font=small,labelfont=bf,labelsep=period,hypcap=false}
+\setlist{nosep,leftmargin=1.1em}
+
+% Section heads in the sans face: the body is Charter, the structure Barlow.
+\titleformat{\section}{\normalfont\sffamily\bfseries\large}{\thesection}{0.55em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\normalsize}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalfont\sffamily\bfseries\small}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{11pt plus 3pt minus 2pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 2pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{6pt plus 2pt minus 2pt}{2pt}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\ppl}{\mathrm{ppl}}
+\newcommand{\Nat}{\mathbb{N}}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{12pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.05}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{dbltopnumber}{2}
+\hyphenpenalty=2000
+\exhyphenpenalty=2000
+
+\input{identity}
+
+\begin{document}
+
+\twocolumn[{
+\begin{center}
+{\sffamily\bfseries\LARGE \paperTitle\par}
+\vspace{0.35em}
+{\sffamily\large \paperSubtitle\par}
+\vspace{0.9em}
+{\large \paperAuthor}\\[2pt]
+{\normalsize \paperImprint}\\[2pt]
+{\small \paperYear \quad \paperLicense \quad \url{\paperRepo}}
+\end{center}
+\vspace{0.6em}
+\begin{center}
+\begin{minipage}{5.75in}
+\footnotesize
+\noindent\textbf{Abstract}\\[2pt]
+\input{abstract}
+\end{minipage}
+\end{center}
+\vspace{0.8em}
+}]
+
+\input{sec1_introduction}
+\input{sec2_setting}
+\input{sec3_testbeds}
+\input{sec4_world}
+\input{sec5_controller}
+\input{sec6_lm}
+\input{sec7_why}
+\input{sec8_negatives}
+\input{sec9_related}
+\input{sec10_limits}
+\input{sec11_conclusion}
+
+\section*{Acknowledgements}
+The corpus is WikiText-103 raw-v1 from Salesforce/wikitext, a mirror of Merity et
+al.~\cite{merity}; the two shards were read with polars, no other library beyond
+NumPy, SciPy and Matplotlib. The measurements were taken on a CPU-only sandbox with
+two cores and no GPU. The previous book~\cite{prior} is cited as prior art: no code,
+data or text from it is used here. Everything in the repository, including the
+source of this paper and the scripts that produce every number quoted in it, is
+under Apache-2.0. The negative results in Section~\ref{sec:negatives} concern our
+own design and are reported because they bound what the loop can be claimed to be.
+
+\input{refs}
+\input{appendix}
+
+\end{document}

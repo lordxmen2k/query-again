@@ -1,0 +1,88 @@
+\section{Introduction}\label{sec:intro}
+
+A language model can be a file. Its knowledge is then not a function of network
+weights but rows of a table: which words followed which context, how often, and an
+index that finds a row by reading a handful of 4\,KiB pages. The previous book of
+this series built such a model and matched a published modified Kneser--Ney 5-gram
+on WikiText-2 while doing its arithmetic on two CPU cores~\cite{prior}. This paper
+asks a narrower question about the same kind of model.
+
+The read-out of that model is a lookup. Given a context of up to two words it
+returns a distribution over the next word, by discounting the counts stored under
+the context and falling back to the shorter context when the key is absent. Nothing
+in that operation composes anything: a row of the table holds what was written
+after a context, and only that. The question of this paper is whether
+\emph{looping the read-out} turns that lookup into something that can compose ---
+asking the file again with the word the last read returned --- and what such a loop
+costs and buys.
+
+The setting was named in a working note that proposed the sentence this study was
+opened to test: “looping the read-out of a non-neural retrieval model, querying a
+dictionary and its B-tree again after each read”~\cite{report}. That sentence is a
+question, not a result. There is a large literature on looping \emph{neural}
+blocks --- a recurrence count raised from one to four, shared weights, saturation
+of the gain~\cite{iso,looptrans,loopsurvey} --- and a literature on iterative
+retrieval, where a model or a decision rule chooses the next retrieval
+scope~\cite{sag2,irr}. Both leave the read-out itself frozen and the loop
+\emph{trained}, or learned, or paid for in model calls. Here the file is frozen,
+the loop is four lines of code, and the currency is the one the model actually
+spends: page reads, keys and bytes.
+
+The paper answers five questions, each with a measurement. \emph{Can a loop over a
+lookup read-out compose relations that no sentence states?} Yes, on a relational
+world: with every fact stated and a beam at least as wide as the branching, the
+state after $t$ hops is exactly the set reachable in $t$ relation steps, and recall
+of the gold set is $1.00$ at one, two and three hops (Section~\ref{sec:world}).
+\emph{What does a hop cost?} The loop keeps one table at every depth and its reads
+grow with the reachable set at each hop; stating the compositions instead answers
+each query in one hop and multiplies the keys by $3.3\times$ at depth two and
+$12.5\times$ at depth three, and the bytes by $3.4\times$ and $28.6\times$.
+\emph{What does more corpus buy?} On the relational world, nothing that composes:
+the read-out of a corpus of triples has no key for a composition whatever the corpus
+size, and one-read recall on two-hop queries stays below $1\%$ at $40\%$ and $70\%$
+of the facts, where the loop reaches $0.15$ and $0.45$. \emph{When can the loop stop
+or the beam be narrowed without losing recall?} With a gate on the read-out’s own
+odds and a stop on the prior: thresholds chosen on five worlds and scored on five
+others keep recall and cut page reads, and at $50\%$ of the facts on three-hop
+queries the cut is large (Section~\ref{sec:controller}). \emph{What happens on text
+with no anchor?} Looping the read-out of a language model becomes a finite map on a
+finite vocabulary: $14$ cycles, $99.8\%$ of the vocabulary in one $4$-cycle, and no
+composition. The loop is a query mechanism, and its depth is the number of
+relations asked of it, not a property of the model (Section~\ref{sec:lm}).
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item \textbf{The testbed.} A one-file, file-bound language model whose every read
+passes through a counting pager, whose read-out is interpolated absolute
+discounting over counts held in B+trees, and which is queryable at inference ---
+\code{loopread.Inference} and a command line that prints a query hop by hop with
+its page reads (Appendix~\ref{app:cli}). The loop, the controller and the read-out
+are under two thousand lines with 19 tests, every table checked against a
+brute-force reference.
+\item \textbf{An exact exchange rate.} A measurement, replicated over ten world
+seeds and two degrees, of what a hop costs and what the alternative --- a
+materialised table of compositions --- costs in keys, bytes and reads
+(Section~\ref{sec:world}, Figure~\ref{fig:price}).
+\item \textbf{A negative that bounds the frame.} More corpus of the same form
+cannot compose, measured against the same question on text, where more corpus
+does lower perplexity; and on text the unanchored loop is a cycle finder, not a
+deeper model (Sections~\ref{sec:world} and~\ref{sec:lm}).
+\item \textbf{A controller with a held-out threshold.} A scale-free gate on the
+odds of the second successor, and a stop when the read-out returns the prior: the
+rules read no page more, the threshold is chosen on tuning worlds and reported on
+held-out worlds with intervals (Section~\ref{sec:controller}).
+\item \textbf{Replication and intervals.} Every world number is a mean over ten
+worlds and two degrees with a $95\%$ $t$-interval; the language-model arm is
+scored on two held-out blocks of one shard and repeated on a second, independent
+shard of the same corpus (Section~\ref{sec:testbeds}).
+\end{enumerate}
+
+\paragraph{What is not claimed.} Not state of the art, on any benchmark: the
+language-model arm is a $20\,000$-word trigram read-out whose perplexity is far
+from a neural model’s, and it is reported because it is the same read-out under a
+loop. Nothing here is a law about learning or about nats. The propositions of
+Section~\ref{sec:why} are statements about what a table of statements can hold;
+their measurements belong to one file, one world generator and one corpus family.
+The loop is not a free lunch: a hop costs the reachable set, and a table that
+stores the composition answers in one read at a storage price that grows
+exponentially.

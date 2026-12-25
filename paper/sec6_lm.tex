@@ -1,0 +1,122 @@
+\section{The language-model arm: more text, same read-out}\label{sec:lm}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}cccrrrrr@{}}
+\toprule
+arm & shard & bytes (MB) & block A $\ppl$ & block B $\ppl$ & reads/token (A) & OOV (A) \\
+\midrule
+1M & 00 & 30.9 & 355.22 & 363.75 & 4.21 & 8.2\% \\
+2M & 00 & 56.0 & 306.13 & 312.12 & 6.11 & 7.5\% \\
+4M & 00 & 100.8 & 274.24 & 283.52 & 8.44 & 6.8\% \\
+\midrule
+1M & 01 & 31.2 & 340.67 & 323.54 & 4.29 & 7.9\% \\
+2M & 01 & 56.1 & 299.72 & 287.24 & 6.18 & 7.3\% \\
+4M & 01 & 101.3 & 269.12 & 252.74 & 8.61 & 6.7\% \\
+\bottomrule
+\end{tabular}
+\caption{The read-out on WikiText-103 raw-v1: two shards, three arms (1, 2 and 4
+million training tokens) and two held-out blocks per shard ($2\,000$ sentences
+each; block A follows the four-million-token prefix, block B is $30\,000$
+sentences later). Reads per token are with the $256$-page cache; without it the
+four-million-token arm costs $19.2$ (shard 00) and $17.4$ (shard 01) reads per
+token on the first $2\,000$ tokens of block A. OOV is the share of block A tokens
+that are the unknown token.}
+\label{tab:lm}
+\end{table*}
+
+\subsection{More text does lower the perplexity}
+Table~\ref{tab:lm} is the corpus-size axis. On shard 00, block A, the test
+perplexity of the discounted read-out falls from $355.22$ to $306.13$ to $274.24$
+as the training stream grows from one to two to four million tokens; the file
+grows from $30.9$ to $56.0$ to $100.8$\,MB and its tables from $362\,381$ to
+$583\,631$ to $934\,281$ keys. The ordering is the same on every one of the four
+held-out blocks: $363.75\to312.12\to283.52$ on block B of shard 00, and
+$340.67\to299.72\to269.12$ and $323.54\to287.24\to252.74$ on blocks A and B of
+shard 01. Fitting $\ppl\propto N^{-\alpha}$ over the two doublings gives
+$\alpha=0.19$, $0.18$, $0.17$ and $0.18$ on the four blocks: the slope is the
+same within a few percent, and it is shallower than the $-0.24$ reported for the
+same read-out family on WikiText-2~\cite{prior}. Part of the fall is coverage and
+not only evidence: the vocabulary is the $20\,000$ most frequent words of each
+arm, and the unknown-token share of block A falls from $8.2\%$ to $6.8\%$ along
+the arms ($7.9\%$ to $6.7\%$ on shard 01) even though the vocabulary size is
+fixed.
+
+The read-out ablation at one million tokens (shard 00, block A) says which part
+of the read-out is doing the work: the discounted read-out scores $355.22$ against
+$376.74$ for the mixture of the first build, $409.18$ for the interpolated bigram
+($L_3=0$, $L_2=0.5$) and $812.04$ for the unigram read-out. The two fitted
+discounts are $D_3=0.86$ and $D_2=0.77$ on shard 00 (the fit on shard 01 gives
+$0.86$ and $0.86$ for the two smaller arms and $0.86$ and $0.77$ for the largest);
+the mixture’s fitted weights are $L_3=0.25$ and $L_2=0.55$. On the dev fold, where
+variants were compared before this choice was made, the same read-out beats a
+single fixed discount on all three counts tried ($267.4$ at $D=0.86$ against
+$273.0$ at $0.75$ and $322.2$ at $0.50$), beats a per-context Ney discount
+($327.5$) and a raw unigram back-off ($285.0$), and is beaten only slightly by the
+modified Kneser--Ney formula with three discounts per order ($265.0$)
+(\code{eval/smoothing.log}).
+
+\paragraph{Size of the blocks, and articles shared with the prefix.}
+The blocks are not the same size: block A has $38\,184$ tokens on shard 00 and
+$39\,507$ on shard 01, block B $42\,102$ and $38\,662$; block A begins at sentence
+$199\,842$ of shard 00 and $198\,655$ of shard 01, block B at $229\,842$ and
+$228\,655$. Because the prefix of four million tokens can end inside an article,
+part of block A may continue an article whose earlier sentences were trained on:
+that is the case for $41$ of block A’s $2\,000$ sentences on shard 00 ($2.0\%$)
+and $213$ on shard 01 ($10.7\%$), while block B, $30\,000$ sentences later,
+shares no article on either shard (\code{eval/lm\_overlap.json}). The block
+difference is not explained by that overlap: on shard 00 block A is the easier of
+the two, on shard 01 the harder. Both are reported for this reason.
+
+\subsection{Where the nats go}
+Figure~\ref{fig:lm}b attributes the nats of the four-million-token arm (block A)
+to the order of the read-out that served each token. The largest single share is
+the trigram back-off: $35.1\%$ of tokens are tokens whose trigram key exists but
+does not hold the word, at $8.448$ nats each, and they carry $52.8\%$ of all nats.
+Trigram hits are $36.9\%$ of tokens at $3.375$ nats ($22.2\%$ of nats); bigram hits
+$15.5\%$ at $4.248$ ($11.7\%$); bigram back-offs $5.8\%$ at $9.743$ ($10.0\%$);
+and the unknown token $6.8\%$ at $2.731$ ($3.3\%$). Perplexity is limited by coverage --- by which continuations the corpus
+states and the vocabulary holds --- not by the smoothing of the counts that are
+there: the discounting moves a third of the mass and decides the top word, but it
+cannot give probability to a continuation that was never written.
+
+\subsection{Looping text without an anchor is a cycle finder}
+The language-model arm has no relation word, so the loop of
+Equation~\ref{eq:loop} with a one-word context is the single map
+$f(w)=\arg\max_y p(y\mid w)$ with special tokens masked. Figure~\ref{fig:lm}c and
+\code{eval/lm\_loop.json} give the structure of that map on the one-million-token
+arm from all $19\,997$ vocabulary words: $14$ cycles, of which $11$ have length
+one, two have length two and one has length four; the longest transient is $10$
+steps and the mean transient $2.37$. One basin holds $99.75\%$ of the vocabulary
+($19\,948$ words) and it is the four-cycle
+$\text{the}\to\text{first}\to\text{time}\to\text{of}\to\text{the}$; the next basins
+hold $32$ words (a fixed point at the word \code{0}) and $3$ (a two-cycle
+$\text{thai}\to\text{rak}$). In $30.4\%$ of the words the unmasked argmax is a
+special token, which the read-out masks; the loop is cheap ($0.15$ page reads per
+step with a $4096$-page cache) and goes nowhere. This is Proposition~P5 measured:
+the loop is a query mechanism, and its depth is the number of relations asked of
+it, not a property of the model.
+
+The samples say the same in words. With temperature $0.8$, top-$20$ and seed $7$,
+the four-million-token arm continues “the” with “the song is about the
+\code{<unk>} was \code{<unk>} by the first two years of the first time since at
+least 60 to the series \code{<eos>} \code{<unk>} \code{<eos>} the final episode of
+the \code{<unk>} \code{<unk>} \code{<unk>} and \code{<unk>}”; the other two
+prompts (“in the”, “the war”) join the same run within a few words. The read-out
+conditions on two words only, and on text it sampled itself it drifts into a
+memorised run — the same state the cycle of $f$ describes.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig_lm.pdf}
+\caption{The language-model arm. (a) Test perplexity against training tokens on
+both shards and both held-out blocks: blue shard 00, amber shard 01; circles
+block A (solid), squares block B (dashed). (b) Where
+the nats go on the four-million-token arm, block A: share of tokens and share of
+nats by the order that served each token. (c) Basins of the unanchored map
+$f(w)=\arg\max_y p(y\mid w)$ on the one-million-token arm (log scale): one
+four-cycle holds $99.75\%$ of the vocabulary.}
+\label{fig:lm}
+\end{figure*}

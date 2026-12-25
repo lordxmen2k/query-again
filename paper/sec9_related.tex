@@ -1,0 +1,59 @@
+\section{Related work}\label{sec:related}
+
+\paragraph{Storage-bound language models.}
+The read-out of this paper is a member of the $n$-gram family: absolute
+discounting and back-off~\cite{kn95,chen98}, storage-efficient querying as in
+KenLM~\cite{kenlm}, and the unbounded-$n$ suffix-array models of
+infini-gram~\cite{infini}; nearest-neighbour language models retrieve from a
+datastore rather than from counts~\cite{knnlm}; the previous book of this series
+put a dictionary, its associations and a B-tree in one file and matched a published
+modified Kneser--Ney 5-gram on WikiText-2 at $33\,000$ words~\cite{prior,chiu20}.
+Those works read the table once per token. This paper asks the next question about
+the same read-out: what happens when the table is queried at word $w$, and then
+queried again at the word that query returned, with a relation word as the second
+half of the context. The currency is the one the storage literature uses: keys,
+bytes and page reads.
+
+\paragraph{Looped computation in neural models.}
+Repeating a block is an old idea in sequence models --- adaptive computation
+time~\cite{act} and the universal transformer~\cite{universal} apply a block
+several times per position --- and it has been measured carefully for language
+models: the iso-depth sweep of Schwethelm et al.~\cite{iso} fits a recurrence
+equivalence exponent $\varphi=0.46$ at $r\in\{1,2,4,8\}$, so a looped model gains
+less capacity per parameter than unique blocks but gains some; Ekbote et
+al.~\cite{looptrans} find that looping the full transformer is strongest at a fixed
+parameter budget while gains from extra loops saturate, reverse or destabilise;
+the survey of Li~\cite{loopsurvey} separates composing operations (the
+intermediate result is essential to the next step, but reveals little about the
+answer) from iterative refinement (each step revises an estimate of the answer).
+Our world loop is composition in that sense, and the paper’s loop is trained by
+nothing: the read-out is fixed, and the only thing that changes between hops is
+the context. The dials those works vary --- how many passes, what is shared, how
+the loop is trained --- are held at the extreme (all shared, nothing trained,
+the passes fixed by the query), and the dial that is measured instead is the
+read-out’s depth in the world and its price in page reads.
+
+\paragraph{Iterative retrieval and refinement.}
+SAG2~\cite{sag2} iterates a SQLite lexical index with no LLM in the index build,
+a decision model choosing which candidate supplies an answer-chain fact, and
+reports Recall@10 of $86.62$, $97.43$ and $99.00$ on one-thousand-question subsets
+of MuSiQue, 2WikiMultiHopQA and HotpotQA. IRR~\cite{irr} is a training-free loop in
+which a vision-language model’s decisions set the scope of the next retrieval, with
+a log-probability margin gate whose margins are chosen on calibration data; it
+raises product identification from $28.8\%$ to $55.7\%$ on Amazon customer photos.
+Both are close in spirit: an index queried again with the result of the last
+step. Both need a learned component (a decision model, an 8B VLM) to make each
+decision, and both measure retrieval quality. The loop here needs no such
+component, the unit is a page of one file, and the question is what the read-out
+alone can compose and what it costs. The margin gate of IRR is the closest
+neighbour of the odds gate of Section~\ref{sec:controller}: ours uses the ratio of
+the two best successors of a single context, needs no calibration set (only a
+threshold chosen on tuning worlds), and reads nothing extra.
+
+\paragraph{What none of them does.}
+All of that work studies a trained or learned component. This study freezes the
+file, loops the read-out itself, and reports the exchange rate between a hop and a
+table of compositions, a negative (more corpus of the same form cannot compose),
+and an anchor condition without which the loop is a cycle finder. The nearest
+art is the prior book~\cite{prior} for the model and the report~\cite{report} for
+the question; the contribution here is the measurement of the loop.

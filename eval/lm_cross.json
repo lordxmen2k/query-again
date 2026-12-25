@@ -1,0 +1,172 @@
+{
+ "shard_00": {
+  "shard": "00",
+  "parquet": "train-00000-of-00002.parquet",
+  "stream_sentences": 300352,
+  "stream_tokens": 6013254,
+  "blocks": {
+   "A": {
+    "start": 199842,
+    "end": 201842,
+    "tokens": 38184
+   },
+   "B": {
+    "start": 229842,
+    "end": 231842,
+    "tokens": 42102
+   }
+  },
+  "arms": [
+   {
+    "tokens": 1000000,
+    "train_sentences": 49573,
+    "test": {
+     "A": {
+      "ppl": 355.22169859502884,
+      "nats_per_token": 5.872742097639101,
+      "test_tokens": 38184,
+      "reads_per_token_cached": 4.212418814163001,
+      "oov_rate": 0.08152629373559606
+     },
+     "B": {
+      "ppl": 363.7506751616656,
+      "nats_per_token": 5.896468674598524,
+      "test_tokens": 42102,
+      "reads_per_token_cached": 4.372405111396133,
+      "oov_rate": 0.07279939195287635
+     }
+    },
+    "build": {}
+   },
+   {
+    "tokens": 2000000,
+    "train_sentences": 99463,
+    "test": {
+     "A": {
+      "ppl": 306.1319637201036,
+      "nats_per_token": 5.724016262976373,
+      "test_tokens": 38184,
+      "reads_per_token_cached": 6.113005447307773,
+      "oov_rate": 0.07450764718206579
+     },
+     "B": {
+      "ppl": 312.1244237194342,
+      "nats_per_token": 5.743401902284846,
+      "test_tokens": 42102,
+      "reads_per_token_cached": 6.278181559070828,
+      "oov_rate": 0.06980666001615125
+     }
+    },
+    "build": {}
+   },
+   {
+    "tokens": 4000000,
+    "train_sentences": 199842,
+    "test": {
+     "A": {
+      "ppl": 274.2370979196693,
+      "nats_per_token": 5.613993053088506,
+      "test_tokens": 38184,
+      "reads_per_token_cached": 8.438639220615965,
+      "oov_rate": 0.06798659124240519
+     },
+     "B": {
+      "ppl": 283.5159910907739,
+      "nats_per_token": 5.647268527540979,
+      "test_tokens": 42102,
+      "reads_per_token_cached": 8.607714597881335,
+      "oov_rate": 0.06296612987506532
+     }
+    },
+    "build": {}
+   }
+  ],
+  "cold_reads_per_token_4m_A": 19.1824087956022,
+  "seconds": 936.5
+ },
+ "shard_01": {
+  "shard": "01",
+  "parquet": "train-00001-of-00002.parquet",
+  "stream_sentences": 301380,
+  "stream_tokens": 6041851,
+  "blocks": {
+   "A": {
+    "start": 198655,
+    "end": 200655,
+    "tokens": 39507
+   },
+   "B": {
+    "start": 228655,
+    "end": 230655,
+    "tokens": 38662
+   }
+  },
+  "arms": [
+   {
+    "tokens": 1000000,
+    "train_sentences": 48999,
+    "test": {
+     "A": {
+      "ppl": 340.6723518506548,
+      "nats_per_token": 5.8309211703633,
+      "test_tokens": 39507,
+      "reads_per_token_cached": 4.285189966335079,
+      "oov_rate": 0.07872022679525148
+     },
+     "B": {
+      "ppl": 323.53883465682105,
+      "nats_per_token": 5.779319152043114,
+      "test_tokens": 38662,
+      "reads_per_token_cached": 4.22763954270343,
+      "oov_rate": 0.08913144689876365
+     }
+    },
+    "build": {}
+   },
+   {
+    "tokens": 2000000,
+    "train_sentences": 98378,
+    "test": {
+     "A": {
+      "ppl": 299.72022131934,
+      "nats_per_token": 5.702849443916163,
+      "test_tokens": 39507,
+      "reads_per_token_cached": 6.177690029615005,
+      "oov_rate": 0.0731262814184828
+     },
+     "B": {
+      "ppl": 287.24133699851825,
+      "nats_per_token": 5.6603227578703255,
+      "test_tokens": 38662,
+      "reads_per_token_cached": 6.078138740882521,
+      "oov_rate": 0.08168227199834463
+     }
+    },
+    "build": {}
+   },
+   {
+    "tokens": 4000000,
+    "train_sentences": 198655,
+    "test": {
+     "A": {
+      "ppl": 269.1227014834622,
+      "nats_per_token": 5.595167414945639,
+      "test_tokens": 39507,
+      "reads_per_token_cached": 8.607613840585213,
+      "oov_rate": 0.06669704103070342
+     },
+     "B": {
+      "ppl": 252.7376658873778,
+      "nats_per_token": 5.532352057055547,
+      "test_tokens": 38662,
+      "reads_per_token_cached": 8.42330970979256,
+      "oov_rate": 0.07741451554497956
+     }
+    },
+    "build": {}
+   }
+  ],
+  "cold_reads_per_token_4m_A": 17.372839506172838,
+  "seconds": 898.9
+ }
+}

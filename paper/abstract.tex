@@ -1,0 +1,27 @@
+The read-out of a file-bound language model is a lookup: given a context it
+returns the words the corpus wrote after it, discounted and backed off. We ask
+whether looping that lookup --- asking the file again with the relation word and
+the word the last read returned --- makes it compose, and what a hop costs. On a
+relational world of 200 entities and four relations, ten seeds and two degrees:
+with every fact stated and a beam at least the degree, the state after $t$ hops is
+exactly the reachable set (recall $1.000$ at one, two and three hops) and a query
+costs $9.0$, $22.0$ and $46.9$ page reads. A table that stores the compositions
+instead answers in one read and multiplies the keys by $3.30$ and $12.44$ at
+depths two and three, and the bytes by $3.36$ and $28.60$ ($390$ at degree 3).
+More corpus of the same form cannot replace a hop: on two-hop queries one read
+reaches a gold word with recall $0.004$ at $40\%$ of the facts, where the loop
+reaches $0.143$. A gate on the odds of the second successor plus a stop when the
+read-out returns the prior, its threshold chosen on five worlds and scored on five
+others, keeps recall at every hop and cuts pooled page reads from $23.7$ to
+$16.1$ at $50\%$ of the facts ($39.5$ to $23.3$ at three hops), and saves nothing
+when every read-out is a tie. On WikiText-103 the same read-out’s test perplexity
+falls from $355.2$ to $306.1$ to $274.2$ as the training stream grows from one to
+two to four million tokens ($20\,000$-word vocabulary, $8.2\%$ unknown at one
+million; the discounted read-out against $376.7$ for an interpolated mixture),
+and the ordering reproduces on a second held-out block and an independent shard.
+Looping text without a relation word is a finite map whose orbits close: $14$
+cycles, $99.75\%$ of a $19\,997$-word vocabulary in the four-cycle
+$\text{the}\to\text{first}\to\text{time}\to\text{of}$. The loop is a query
+mechanism, not a way to deepen a language model. We report the negatives that
+bound the claim, and we keep the currency on the storage axis --- keys, bytes and
+page reads --- where a lookup model actually pays.

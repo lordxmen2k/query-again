@@ -1,0 +1,8 @@
+shard 00: 300352 sentences, 6013254 tokens; blocks {'A': (199842, 38184), 'B': (229842, 42102)}, 11 s
+  arm 1000000: ppl A 355.22 (292 s)
+  arm 2000000: ppl A 306.13 (639 s)
+  arm 4000000: ppl A 274.24 (925 s)
+wt103    1M: ppl A 355.22 B 363.75 | reads/tok A 4.21 B 4.37 | oov A 0.082
+wt103    2M: ppl A 306.13 B 312.12 | reads/tok A 6.11 B 6.28 | oov A 0.075
+wt103    4M: ppl A 274.24 B 283.52 | reads/tok A 8.44 B 8.61 | oov A 0.068
+cold reads/token (4M, block A): 19.18; seconds 936

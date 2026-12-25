@@ -1,0 +1,125 @@
+\section{The controller: buying reads back}\label{sec:controller}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}cccrrrrrr@{}}
+\toprule
+obs & policy chosen & $d$ & recall (both) & \multicolumn{2}{c}{reads, $h=3$} & \multicolumn{2}{c}{reads, pooled} & $\Delta$ pooled [95\% CI]\\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+ & & & & beam 2 & chosen & beam 2 & chosen & \\
+\midrule
+1.0 & $\rho=0$ & 2 & 1.000 & 46.9 & 46.9 & 26.3 & 26.3 & 0.00 \\
+1.0 & $\rho=0$ & 3 & 0.472 & 46.8 & 46.8 & 26.2 & 26.2 & 0.00 \\
+0.8 & $\rho=0.10$, stop & 2 & 0.635 & 44.9 & 43.2 & 25.6 & 24.9 & $-0.72$ $[-1.15,-0.29]$ \\
+0.8 & $\rho=0.10$, stop & 3 & 0.428 & 46.8 & 43.8 & 26.2 & 24.9 & $-1.27$ $[-1.77,-0.77]$ \\
+0.5 & $\rho=0.20$, stop & 2 & 0.259 & 39.5 & 23.3 & 23.7 & 16.1 & $-7.67$ $[-8.87,-6.47]$ \\
+0.5 & $\rho=0.20$, stop & 3 & 0.252 & 43.1 & 31.6 & 25.0 & 19.8 & $-5.16$ $[-5.88,-4.44]$ \\
+\bottomrule
+\end{tabular}
+\caption{The controller on the held-out worlds (seeds $106\dots110$). The policy
+was chosen on the tuning worlds (seeds $101\dots105$) at each observation level by
+one criterion --- fewest pooled reads with recall at least $98\%$ of the fixed
+beam of two --- and then scored unaltered. Recall is identical for the two
+policies at every hop (paired difference $0.000$, interval $[0,0]$); the column
+gives the pooled value. $\Delta$ is the paired difference of pooled reads across
+the five held-out worlds.}
+\label{tab:controller}
+\end{table*}
+
+The loop of Section~\ref{sec:world} spends every read its beam asks for. When
+the corpus is incomplete, some of those reads are spent on paths that the corpus
+never stated: the read-out falls back to the prior, and the beam carries the
+prior’s words forward as if they were successors. Two rules, neither of which
+reads a page more, cut that arithmetic (Section~\ref{sec:setting}): an odds gate
+on the runner-up and a stop when the top word after a hop is a relation word. The
+gate is a ratio because the absolute top-1 mass of a discounted read-out is not a
+confidence (Section~\ref{sec:why}, P7): on a stated fact it is about
+$0.25$ on a context with one successor, so an absolute threshold of $0.5$ never
+fires, while the ratio of the two best successors reads the tie directly.
+
+\subsection{The threshold is chosen on one half of the worlds}
+On the tuning seeds, the grid of $\rho$ and the stop rule gives
+Table~\ref{tab:tune} in brief. At $\mathrm{obs}=1.0$ every stated context has
+$d$ successors of equal count, the runner-up therefore has ratio $1$ at every
+$\rho\le 1$, and the stop never fires; no policy with $\rho\le 1$ changes a single
+read ($26.0$ pooled, recall $0.472$ for both policies), and the only policy that
+spends fewer reads, $\rho=1$, drops recall to $0.194$. The criterion therefore
+chooses the fixed beam: $\rho=0$, nothing saved. At $\mathrm{obs}=0.8$ the grid
+chooses $\rho=0.10$ with the stop, and at $\mathrm{obs}=0.5$ it chooses
+$\rho=0.20$ with the stop. One threshold, $\rho=0.20$, would have chosen itself
+at both incomplete levels: the grid gives it the same reads at $\mathrm{obs}=0.8$
+as $\rho=0.10$ and the chosen reads at $\mathrm{obs}=0.5$, so no knowledge of
+$\mathrm{obs}$ is needed to pick it; the reported numbers use the policy chosen
+at each level, which equals that single threshold at both. At $\mathrm{obs}=0.5$ the tuning reads fall from $24.7$ to
+$19.7$ pooled at unchanged recall ($0.255$), and the recall cost of the beam-one
+policy ($\rho=1$, $16.5$ pooled, recall $0.144$) is the boundary the criterion
+was set to respect.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+policy & obs 1.0 & obs 0.8 & obs 0.5 & recall 0.5 \\
+\midrule
+$\rho=0$ (beam 2) & 26.02 & 25.94 & 24.71 & 0.255 \\
+$\rho=0.10$ & 26.02 & 25.00 & 24.71 & 0.255 \\
+$\rho=0.20$ & 26.02 & 25.00 & 21.59 & 0.255 \\
+$\rho=0.50$ & 26.02 & 25.00 & 21.59 & 0.255 \\
+$\rho=1.00$ (beam 1) & 17.50 & 17.07 & 16.46 & 0.144 \\
+$\rho=0$, stop & 26.02 & 25.78 & 22.79 & 0.255 \\
+$\rho=0.10$, stop & 26.02 & 24.84 & 22.79 & 0.255 \\
+$\rho=0.20$, stop & 26.02 & 24.84 & 19.67 & 0.255 \\
+\bottomrule
+\end{tabular}
+\caption{The grid on the tuning worlds: pooled reads per query (mean of the two
+degrees and five seeds) and the recall at $\mathrm{obs}=0.5$ (unchanged for every
+$\rho\le 0.5$). Chosen: $\rho=0$ at $\mathrm{obs}=1.0$, $\rho=0.10$ with stop at
+$\mathrm{obs}=0.8$, $\rho=0.20$ with stop at $\mathrm{obs}=0.5$.}
+\label{tab:tune}
+\end{table}
+
+\subsection{What it saves on the held-out worlds}
+Table~\ref{tab:controller} is the held-out score, and the honest summary is that
+the saving is small where the corpus is nearly complete and large where it is
+not. At $\mathrm{obs}=1.0$ there is nothing to save and nothing is saved. At
+$\mathrm{obs}=0.8$ the chosen policy keeps recall at every hop and pooled reads
+fall by $0.72$ $[-1.15,-0.29]$ at degree $2$ and $1.27$ $[-1.77,-0.77]$ at degree
+$3$ (about $3\%$ and $5\%$); at three hops the fall is $44.9\to43.2$ and
+$46.8\to43.8$. At $\mathrm{obs}=0.5$ the policy keeps recall ($0.259$ and
+$0.252$, identical at every hop) and pooled reads fall from $23.7$ to $16.1$
+($-7.67$ $[-8.87,-6.47]$, a third) at degree $2$ and from $25.0$ to $19.8$
+($-5.16$ $[-5.88,-4.44]$, a fifth) at degree $3$; at three hops the fall is
+$39.5\to23.3$ and $43.1\to31.6$. The intervals are the paired difference over the
+five held-out worlds, and they exclude zero at both incomplete levels. Recall is
+not bought back by losing the answer. The top-1 word is in the gold set for the
+chosen policy as for beam two: at $\mathrm{obs}=0.8$, three hops, $0.923$ under
+both policies (degree 2) and $0.995$ (degree 3); at $\mathrm{obs}=0.5$, three
+hops, $0.454$ against $0.460$ (degree 2) and $0.782$ under both (degree 3); at one
+hop, $0.699$ and $0.699$ at $\mathrm{obs}=0.5$ (\code{eval/controller\_top1.json}).
+The gate prunes rivals it has decided are not successors, and where it prunes no
+gold path it does not lose one.
+
+Where the reads go is visible in the per-hop column: at $\mathrm{obs}=0.5$ the
+first hop is untouched ($9.0$ reads; a one-hop query cannot stop early and the
+gate has no rival to prune on a stated context), the second hop falls from $22.0$
+to $15.6$ and the third from $39.5$ to $23.3$: the stop fires after a hop whose
+top word is the prior, and the gate prunes the runner-up wherever the read-out’s
+two best successors are not near-ties. That is the mechanism of
+Proposition~P6 turned into a rule: a missing hop returns the relation word, the
+stop spends no further read on it, and the answer is what the state held at the
+hop before.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig_controller.pdf}
+\caption{The controller grid on the tuning worlds: pooled page reads (a) and
+recall (b) against the odds threshold $\rho$, with and without the stop on the
+prior, at the two incomplete observation levels. Vertical lines mark the chosen
+thresholds. Recall is flat for every $\rho\le 0.5$ and collapses only when the
+gate is closed ($\rho=1$, beam one).}
+\label{fig:gate}
+\end{figure*}

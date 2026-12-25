@@ -1,0 +1,26 @@
+\section{Conclusion}\label{sec:conclusion}
+
+A file-bound language model answers by reading pages. Looping its read-out ---
+asking the same invented page again with the relation word appended to the
+context --- composes stated relations at one read per hop in a relational world,
+exactly, when the beam is at least the branching. The price of the hop is the
+reachable set: the loop keeps one table at every depth and reads pages in
+proportion to what is reachable, where a table that stores the compositions answers
+in one read and multiplies keys by $3.3$ and $12.5$ at depths two and three and
+bytes by $3.4$ and $28.6$. More corpus of the same form cannot replace a hop: the
+sentences that would hold the composition do not exist in a corpus of triples, and
+below one percent of one-read recall on two-hop queries is what that costs. On
+text, where more corpus does help the read-out, the unanchored loop is a finite map
+whose orbits close --- $99.8\%$ of a $20\,000$-word vocabulary in one four-cycle ---
+so the loop is a query mechanism, not a way to deepen a language model. The
+controller that follows from those facts is a gate on the odds of the second
+successor and a stop when the read-out returns the prior; chosen on one half of the
+worlds and scored on the other, it keeps recall and buys reads back when the corpus
+is incomplete, and saves nothing when every read-out is a tie.
+
+The study’s own limits are part of its result: one world generator, one corpus
+family, a read-out of order three, a recall measured on the state’s support, and a
+controller threshold tuned per observation level. What survives them is a small set
+of statements about what a table of statements can hold, an exchange rate measured
+in the currency the model spends, and a model that can be queried, page by page,
+at inference.
