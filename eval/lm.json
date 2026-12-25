@@ -1,47 +1,185 @@
 {
- "split": {
-  "sentences": 44329,
-  "train": 39896,
-  "test": 2000,
-  "test_tokens": 40217,
-  "dev_frac": 0.05,
-  "seed": 0
- },
- "build": {
-  "path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/query-again/data/wt103_1m.loop",
+ "corpus": "WikiText-103 raw-v1 training shard 00 (Salesforce/wikitext), tokenised by loopread.text; rows 0..120000",
+ "protocol": {
   "vocab": 20000,
-  "tokens": 767890,
-  "sentences": 37902,
-  "ctx_keys": 314849,
-  "pages": 6286,
-  "weights": [
+  "dev_frac": 0.05,
+  "dev_seed": 0,
+  "test_sentences": 2000,
+  "test_start_sentence": 199842,
+  "test_tokens": 38184,
+  "arms_tokens": [
+   1000000,
+   2000000,
+   4000000
+  ]
+ },
+ "scaling": [
+  {
+   "tokens": 1000000,
+   "train_sentences": 49573,
+   "build": {
+    "path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/query-again/data/wt103_1m.loop",
+    "vocab": 20000,
+    "tokens": 950602,
+    "sentences": 47095,
+    "ctx_keys": 362381,
+    "pages": 7545,
+    "weights": [
+     0.5,
+     0.5
+    ],
+    "smoothing": "disc",
+    "disc": [
+     0.86,
+     0.77
+    ],
+    "disc_hist": [
+     0.8596195188995613,
+     0.720006782753096
+    ],
+    "bytes": 30904320,
+    "bi_types": 351950,
+    "tri_types": 685535
+   },
+   "ppl": 355.22169859502884,
+   "nats_per_token": 5.872742097639101,
+   "test_tokens": 38184,
+   "reads_per_token_cached": 4.209171380683008,
+   "seconds": 67.7
+  },
+  {
+   "tokens": 2000000,
+   "train_sentences": 99463,
+   "build": {
+    "path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/query-again/data/wt103_2m.loop",
+    "vocab": 20000,
+    "tokens": 1898419,
+    "sentences": 94490,
+    "ctx_keys": 583631,
+    "pages": 13660,
+    "weights": [
+     0.5,
+     0.5
+    ],
+    "smoothing": "disc",
+    "disc": [
+     0.86,
+     0.77
+    ],
+    "disc_hist": [
+     0.8463153506994301,
+     0.7108343282379568
+    ],
+    "bytes": 55951360,
+    "bi_types": 575968,
+    "tri_types": 1272005
+   },
+   "ppl": 306.1319637201036,
+   "nats_per_token": 5.724016262976373,
+   "test_tokens": 38184,
+   "reads_per_token_cached": 6.111276974649067,
+   "seconds": 145.8
+  },
+  {
+   "tokens": 4000000,
+   "train_sentences": 199842,
+   "build": {
+    "path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/query-again/data/wt103_4m.loop",
+    "vocab": 20000,
+    "tokens": 3799129,
+    "sentences": 189850,
+    "ctx_keys": 934281,
+    "pages": 24603,
+    "weights": [
+     0.5,
+     0.5
+    ],
+    "smoothing": "disc",
+    "disc": [
+     0.86,
+     0.77
+    ],
+    "disc_hist": [
+     0.8301361623333353,
+     0.7024322817451099
+    ],
+    "bytes": 100773888,
+    "bi_types": 929215,
+    "tri_types": 2330724
+   },
+   "ppl": 274.2370979196693,
+   "nats_per_token": 5.613993053088506,
+   "test_tokens": 38184,
+   "reads_per_token_cached": 8.436544102241777,
+   "seconds": 245.4
+  }
+ ],
+ "ablation_1m": {
+  "ppl_discounted": 355.22169859502884,
+  "ppl_mixture": 376.7356463088182,
+  "ppl_bigram_interp": 409.1834839506382,
+  "ppl_unigram": 812.0446546139234,
+  "mixture_weights": [
    0.25,
    0.5499999999999999
   ],
-  "bytes": 25747456
+  "disc": [
+   0.86,
+   0.77
+  ],
+  "oov_rate": 0.08152629373559606
  },
  "test": {
-  "nats_per_token": 5.93123792580896,
-  "ppl": 376.62045354545955,
-  "ppl_unigram": 817.4755650013442,
-  "ppl_bigram_interp": 405.7772416425174,
-  "reads_per_token_cached": 3.824253425168461,
-  "reads_per_token_cold": 13.453957192633151,
-  "cache_pages": 256
+  "reads_per_token_cached": 4.209171380683008,
+  "reads_per_token_cold": 14.505247376311845,
+  "cache_pages": 256,
+  "ppl": 355.22169859502884
+ },
+ "breakdown_largest_arm": {
+  "trigram_backoff": {
+   "n": 13408,
+   "share": 0.3511418395139325,
+   "nats_per_token": 8.44820948472516,
+   "share_of_nats": 0.5284152992375836
+  },
+  "trigram_hit": {
+   "n": 14073,
+   "share": 0.36855751099937145,
+   "nats_per_token": 3.3748072679127965,
+   "share_of_nats": 0.22155541608307974
+  },
+  "bigram_hit": {
+   "n": 5911,
+   "share": 0.1548030588728263,
+   "nats_per_token": 4.248416431122257,
+   "share_of_nats": 0.11714796450300141
+  },
+  "bigram_backoff": {
+   "n": 2196,
+   "share": 0.057510999371464484,
+   "nats_per_token": 9.74267922071439,
+   "share_of_nats": 0.09980618309291274
+  },
+  "unk": {
+   "n": 2596,
+   "share": 0.06798659124240519,
+   "nats_per_token": 2.7311795814888042,
+   "share_of_nats": 0.03307513708342264
+  }
  },
  "generation": [
   {
    "prompt": "the",
-   "text": "the to be a <unk> <eos> on <unk> to a the <unk> <eos> the the grand port pym resolved to attack the <eos> and <unk> <unk> of the year and and"
+   "text": "the song is about the <unk> was <unk> by the first two years of the first time since at least 60 to the series <eos> <unk> <eos> the final episode of the <unk> <unk> <unk> and <unk> <eos> <unk> was"
   },
   {
    "prompt": "in the",
-   "text": "in the a m wide the bishop or <unk> a unk of the <eos> the the grand port pym resolved to attack the <eos> and <unk> <unk> of the year and and"
+   "text": "in the united kingdom on the <unk> was <unk> by the first two years of the first time since at least 60 to the series <eos> <unk> <eos> the final episode of the <unk> <unk> <unk> and <unk> <eos> <unk>"
   },
   {
    "prompt": "the war",
-   "text": "the war and after a <eos> the first <unk> was not to the <eos> the the grand port pym resolved to attack the <eos> and <unk> <unk> of the year and and"
+   "text": "the war and peace now the <unk> was <unk> by the first two years of the first time since at least 60 to the series <eos> <unk> <eos> the final episode of the <unk> <unk> <unk> and <unk> <eos> <unk>"
   }
  ],
- "seconds": 153.5
+ "seconds": 475.5
 }

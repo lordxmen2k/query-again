@@ -16,7 +16,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from loopread.model import FileModel, build
-from loopread.readout import loop, mass_gold, recall_gold
+from loopread.readout import loop, loop_controlled, mass_gold, recall_gold
 from loopread.world import corpus_text, make_queries, make_world, reach
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,19 +44,30 @@ def _agg(rows, key):
 
 
 def _one(model, q, beam):
-    """Run one query; a word missing from the vocabulary is an unanswered query."""
+    """Run one query; a word missing from the vocabulary is an unanswered query.
+
+    reads is what the query costs from its arrival as words to its answer as a word:
+    the dictionary lookup of the start word and of each relation word, the hops, and
+    the inverse lookup of the answer word.  Checking against the gold set is
+    evaluation, not query, and is not counted.  hop_reads is the hops alone.
+    """
+    model.reset()
     start = model.word_id(q["start"])
     rels = [model.word_id(r) for r in q["rels"]]
     if start is None or any(r is None for r in rels):
         return {"hops": q["hops"], "unknown": 1.0, "recall": 0.0, "mass": 0.0,
-                "reads": 0, "support": 0, "conf": 0.0, "top_in_gold": 0.0}
-    model.reset()
+                "reads": model.reads, "hop_reads": 0, "support": 0, "conf": 0.0,
+                "top_in_gold": 0.0}
+    r0 = model.reads
     st = loop(model, start, rels, beam=beam)
+    hop_reads = model.reads - r0
     top = max(st.items(), key=lambda kv: kv[1]) if st else (None, 0.0)
+    word = model.word(top[0]) if top[0] is not None else None
+    reads = model.reads
     return {"hops": q["hops"], "unknown": 0.0, "recall": recall_gold(model, st, q["gold"]),
-            "mass": mass_gold(model, st, q["gold"]), "reads": model.reads,
-            "support": len(st), "conf": top[1],
-            "top_in_gold": float(top[0] is not None and model.word(top[0]) in q["gold"])}
+            "mass": mass_gold(model, st, q["gold"]), "reads": reads,
+            "hop_reads": hop_reads, "support": len(st), "conf": top[1],
+            "top_in_gold": float(word in q["gold"])}
 
 
 def experiment_composition(world, queries, obs, tag):
@@ -70,12 +81,57 @@ def experiment_composition(world, queries, obs, tag):
         for h in sorted(set(q["hops"] for q in queries)):
             sub = [r for r in rows if r["hops"] == h]
             per[h] = {"n": len(sub), "recall": _agg(sub, "recall"), "mass": _agg(sub, "mass"),
-                      "reads": _agg(sub, "reads"), "support": _agg(sub, "support"),
+                      "reads": _agg(sub, "reads"), "hop_reads": _agg(sub, "hop_reads"),
+                      "support": _agg(sub, "support"),
                       "conf": _agg(sub, "conf"), "top_in_gold": _agg(sub, "top_in_gold"),
                       "unknown": _agg(sub, "unknown")}
         out["beam"][beam] = per
     return out
 
+
+def experiment_controller(world, queries, tag):
+    """The read-out controller: a confidence gate on the beam, and a stop on the prior.
+
+    The gate keeps the runner-up only when its probability is at least rho times the
+    top word's: rho = 0 is the fixed beam 2, rho > 1 the fixed beam 1.  With stop, a
+    hop whose top word is a relation word ends the loop (the read-out fell back to
+    the prior: the path is broken).
+    """
+    m = FileModel(os.path.join(DATA, tag + ".loop"))
+    rel_ids = {m.word_id(r) for r in world["relations"]}
+    out = {"policy": {}, "n": len(queries)}
+    for rho in (0.0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0):
+        for stop in (False, True):
+            key = "rho=%.2f%s" % (rho, "+stop" if stop else "")
+            per = {}
+            for h in (1, 2, 3):
+                sub = []
+                for q in queries:
+                    if q["hops"] != h:
+                        continue
+                    m.reset()
+                    start = m.word_id(q["start"])
+                    rels = [m.word_id(r) for r in q["rels"]]
+                    if start is None or any(r is None for r in rels):
+                        sub.append({"recall": 0.0, "reads": m.reads, "hop_reads": 0,
+                                    "hops": 0.0, "top_in_gold": 0.0, "support": 0})
+                        continue
+                    r0 = m.reads
+                    st, hops = loop_controlled(m, start, rels, rho=rho, wide=2,
+                                               stop_on=(rel_ids if stop else None))
+                    hop_reads = m.reads - r0
+                    top = max(st.items(), key=lambda kv: kv[1]) if st else (None, 0.0)
+                    word = m.word(top[0]) if top[0] is not None else None
+                    reads = m.reads
+                    sub.append({"recall": recall_gold(m, st, q["gold"]), "reads": reads,
+                                "hop_reads": hop_reads, "hops": float(hops),
+                                "support": len(st), "top_in_gold": float(word in q["gold"])})
+                per[h] = {"n": len(sub), "recall": _agg(sub, "recall"),
+                          "reads": _agg(sub, "reads"), "hops": _agg(sub, "hops"),
+                          "top_in_gold": _agg(sub, "top_in_gold"),
+                          "support": _agg(sub, "support")}
+            out["policy"][key] = per
+    return out
 
 def _composed_text(world, seqs, seed):
     rows = []
@@ -180,6 +236,9 @@ def main():
         "calibration": experiment_calibration(world),
         "misses": experiment_misses(world),
         "more_corpus": experiment_more_corpus(world, queries),
+        "controller": {"1.0": experiment_controller(world, queries, "world_obs100"),
+                       "0.8": experiment_controller(world, queries, "world_obs80"),
+                       "0.5": experiment_controller(world, queries, "world_obs50")},
     }
     out["seconds"] = round(time.time() - t0, 1)
     with open(os.path.join(EVAL, "world.json"), "w") as f:
@@ -206,6 +265,11 @@ def main():
     mm = out["misses"]
     print("MISSES: %d of %d contexts absent; top-1 answers %s" % (mm["n_missing"], mm["n_contexts"], mm["top1"][:5]))
     print("MORE CORPUS:", [(r["obs"], round(r["facts"]), round(r["bytes"]), round(r["one_hop_recall"], 3), round(r["loop_recall"], 3)) for r in out["more_corpus"]])
+    print("CONTROLLER  (recall, reads, hops) for h=1,2,3; rho=0 is beam 2, rho>1 is beam 1")
+    for key in ("1.0", "0.8", "0.5"):
+        print(" obs", key)
+        for pol, per in out["controller"][key]["policy"].items():
+            print("   %-14s" % pol, {h: (round(v["recall"], 3), round(v["reads"], 1), round(v["hops"], 2)) for h, v in per.items()})
     print("seconds", out["seconds"])
 
 

@@ -1,0 +1,17 @@
+prepared 300352 sentences, 6013254 tokens; test block at 199842 (38184 tokens), 4.0 s
+arm 1000000 tokens: ppl 355.22, keys 362381, bytes 30904320, reads/token 4.21 (68 s)
+arm 2000000 tokens: ppl 306.13, keys 583631, bytes 55951360, reads/token 6.11 (146 s)
+arm 4000000 tokens: ppl 274.24, keys 934281, bytes 100773888, reads/token 8.44 (245 s)
+1M mixture scored (297 s)
+1M baselines scored (387 s)
+test block: ppl 355.22; 1M ablation: mixture 376.74, bigram 409.18, unigram 812.04
+reads/token cached 4.21, cold 14.51; oov 0.0815
+  trigram_backoff  n= 13408 share= 35.1% nats/token= 8.448 nats_share= 52.8%
+  trigram_hit      n= 14073 share= 36.9% nats/token= 3.375 nats_share= 22.2%
+  bigram_hit       n=  5911 share= 15.5% nats/token= 4.248 nats_share= 11.7%
+  bigram_backoff   n=  2196 share=  5.8% nats/token= 9.743 nats_share= 10.0%
+  unk              n=  2596 share=  6.8% nats/token= 2.731 nats_share=  3.3%
+gen[the]: the song is about the <unk> was <unk> by the first two years of the first time since at least 60 to the series <eos> <unk> <eos> the final episode of the <unk> <unk> <unk> and <unk> <eos> <unk> was
+gen[in the]: in the united kingdom on the <unk> was <unk> by the first two years of the first time since at least 60 to the series <eos> <unk> <eos> the final episode of the <unk> <unk> <unk> and <unk> <eos> <unk>
+gen[the war]: the war and peace now the <unk> was <unk> by the first two years of the first time since at least 60 to the series <eos> <unk> <eos> the final episode of the <unk> <unk> <unk> and <unk> <eos> <unk>
+seconds 475.5

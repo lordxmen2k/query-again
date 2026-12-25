@@ -1,0 +1,118 @@
+{
+ "vocab": 20000,
+ "map": "f(w) = argmax_y p(y | w), specials masked",
+ "nodes": 19997,
+ "cycles": 14,
+ "cycle_lengths": {
+  "1": 11,
+  "2": 2,
+  "4": 1
+ },
+ "cycles_by_length": [
+  {
+   "length": 1,
+   "n_cycles": 11
+  },
+  {
+   "length": 2,
+   "n_cycles": 2
+  },
+  {
+   "length": 4,
+   "n_cycles": 1
+  }
+ ],
+ "max_cycle": 4,
+ "max_transient": 10,
+ "mean_transient": 2.365654848227234,
+ "largest_basins": [
+  {
+   "basin": 19948,
+   "cycle_length": 4,
+   "cycle": [
+    "the",
+    "first",
+    "time",
+    "of"
+   ],
+   "basin_share": 0.9975496324448667
+  },
+  {
+   "basin": 32,
+   "cycle_length": 1,
+   "cycle": [
+    "0"
+   ],
+   "basin_share": 0.0016002400360054009
+  },
+  {
+   "basin": 3,
+   "cycle_length": 2,
+   "cycle": [
+    "thai",
+    "rak"
+   ],
+   "basin_share": 0.00015002250337550632
+  },
+  {
+   "basin": 2,
+   "cycle_length": 2,
+   "cycle": [
+    "dog",
+    "eat"
+   ],
+   "basin_share": 0.00010001500225033755
+  },
+  {
+   "basin": 2,
+   "cycle_length": 1,
+   "cycle": [
+    "joyful"
+   ],
+   "basin_share": 0.00010001500225033755
+  },
+  {
+   "basin": 2,
+   "cycle_length": 1,
+   "cycle": [
+    "shoop"
+   ],
+   "basin_share": 0.00010001500225033755
+  },
+  {
+   "basin": 1,
+   "cycle_length": 1,
+   "cycle": [
+    "crex"
+   ],
+   "basin_share": 5.000750112516878e-05
+  },
+  {
+   "basin": 1,
+   "cycle_length": 1,
+   "cycle": [
+    "gala"
+   ],
+   "basin_share": 5.000750112516878e-05
+  },
+  {
+   "basin": 1,
+   "cycle_length": 1,
+   "cycle": [
+    "mehbooba"
+   ],
+   "basin_share": 5.000750112516878e-05
+  },
+  {
+   "basin": 1,
+   "cycle_length": 1,
+   "cycle": [
+    "dear"
+   ],
+   "basin_share": 5.000750112516878e-05
+  }
+ ],
+ "special_argmax_fraction": 0.3037955693354003,
+ "reads_per_step": 0.1524728709306396,
+ "seconds": 6.3
+}

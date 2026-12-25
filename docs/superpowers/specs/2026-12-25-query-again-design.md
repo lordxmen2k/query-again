@@ -104,3 +104,36 @@ them, and reports the negatives.
 6. tests/test_loopread.py — invariants 1-5 on a hand corpus and a small world.
 7. tools/ — eval_lm.py, eval_world.py, eval_loop.py, make_figures.py.
 8. paper/ — built with pdflatex to output/query-again.pdf.
+
+## 7. Revision, second pass (same day)
+
+The design is unchanged in its question, its dials and its invariants; this pass changed
+the read-out, added the controller and the inference layer, and moved the LM arm onto a
+tokenised raw-text stream with a corpus-size axis. All of it is recorded in
+research/research_log.md with the numbers and in research/theory.md for the statements.
+
+- **Read-out.** The default is no longer the three-weight mixture but interpolated
+  absolute discounting (Kneser-Ney) over the same stored counts: the continuation unigram
+  in a second dense array and one discount per order, fitted on the dev fold (fixed 3/4
+  without one). The mixture is kept as an ablation (`build(..., smoothing="interp")`). The
+  stored successor lists, the pagers and the loop are unchanged; a discounted read costs
+  the same pages. The text tokeniser now maps the corpus marker <unk> to the unknown
+  token instead of to the word "unk".
+- **Read counting.** A query's reads are its full answer path: the dictionary lookups of
+  the start word and of each relation word, the hops, and the inverse lookup of the answer
+  word. Checking the answer against the gold set is evaluation and is not counted. Hop
+  reads are reported separately. The pager cache hits are reported separately as hits.
+- **Controller.** The fixed beam is joined by two rules that read nothing extra: an odds
+  gate (keep the runner-up only when its probability is at least rho times the top word's)
+  and a stop on the prior (a hop whose top word is a relation word ends the loop).
+- **Inference layer.** loopread.Inference answers five questions from the file — info,
+  next_words, ask, complete, score, explain — each with the reads and hits it cost, and
+  abstains on ask when a word is not in the dictionary (invariant 4). `python3 -m
+  loopread.query MODEL ...` is the same six commands from the shell, with --json, prose and
+  --interactive; `python3 -m loopread` is an alias.
+- **Language-model arm.** Corpus: WikiText-103 raw-v1 training shard 00 (Hugging Face
+  mirror), tokenised by loopread.text; arms of 1, 2 and 4 million tokens; one fixed test
+  block — the 2,000 sentences after the 4M-token prefix — held out from every arm. The
+  dialect "test on the next 2,000 sentences of the slice" is retired with the slice.
+- **Unanchored loop on text.** f(w) = argmax_y p(y | w) over the vocabulary; every orbit
+  closes into a cycle. Measured and written up in research/theory.md, section 5.
