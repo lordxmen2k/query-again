@@ -226,3 +226,11 @@ def test_a_value_longer_than_a_page_round_trips(tmp_path):
         pg.read(0)
         assert tree_get(pg, root, b"a") == blob
         assert tree_get(pg, root, b"b") == b"short"
+
+
+def test_entity_names_avoid_the_blocklist():
+    from loopread.world import _BANNED, make_entities
+    ents = make_entities(400, 7919, taken=["taves", "lomes", "sarek", "bric"])
+    assert not (set(ents) & _BANNED)
+    assert "jihad" not in ents
+    assert ents == make_entities(400, 7919, taken=["taves", "lomes", "sarek", "bric"])

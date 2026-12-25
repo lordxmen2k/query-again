@@ -13,6 +13,15 @@ _ONSET = ["ka", "lo", "mi", "ta", "re", "su", "do", "ne", "vi", "ba", "fe", "gu"
 _CODA = ["n", "r", "l", "s", "t", "m", "k", "d", "b"]
 _RELS = ["taves", "lomes", "sarek", "bric", "vode", "pule"]
 
+# Syllable combinations that we do not want as entity names (they spell words
+# with unwanted meanings); make_entities skips them.
+_BANNED = {
+    "jihad", "kafir", "haram", "rasul", "caliph", "sharia", "allah", "islam",
+    "satan", "nazi", "hitler", "rape", "slave", "kill", "bomb", "terror",
+    "nigger", "negro", "faggot", "fag", "dyke", "retard", "whore", "slut",
+    "cunt", "chink", "spic", "kike", "gypsy", "paki", "wop", "wetback",
+}
+
 
 def make_entities(n, seed, taken=()):
     rng = random.Random(seed)
@@ -22,7 +31,7 @@ def make_entities(n, seed, taken=()):
     while len(out) < n and guard < 500000:
         guard += 1
         w = rng.choice(_ONSET) + rng.choice(_ONSET) + rng.choice(_CODA)
-        if w not in seen:
+        if w not in seen and w not in _BANNED:
             seen.add(w)
             out.append(w)
     if len(out) < n:

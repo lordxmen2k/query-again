@@ -26,3 +26,6 @@
     composite relation; the composed corpora are now shuffled.
   - a random dev fold put the tail test sentences inside the training text (perplexity 20);
     the LM arm now trains on the first 90% of sentences and tests on the next 2,000.
+
+- The world generator spelled an entity name that the owner asked to replace (it is in the
+  blocklist now); the entity list was regenerated: same aggregate results, new names.
