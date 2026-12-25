@@ -1,0 +1,13 @@
+data/
+*.pyc
+__pycache__/
+.pytest_cache/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.toc
+paper/main.pdf
+paper/_*.stdout
+eval/*.npz
