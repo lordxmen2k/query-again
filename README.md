@@ -6,6 +6,7 @@ CPU cores, whose read-out can be looped and queried at inference. The read-out i
 lookup; the loop asks the same dictionary again with the word the last read returned.
 
 Gerald Enrique Nelson Mc Kenzie · Tico Internet LLC · 2026 · Apache-2.0.
+DOI: [10.5281/zenodo.25641757](https://doi.org/10.5281/zenodo.25641757)
 
 One repository, five things: the **model** (`loopread/`), the **inference layer**
 (`loopread.Inference` and `python3 -m loopread.query`), the **measurements** (`tools/`,
