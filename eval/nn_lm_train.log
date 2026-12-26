@@ -1,0 +1,14 @@
+corpus 49373 sentences, 946812 tokens; vocab 4000; 57567 windows (5 s)
+step 50/450  loss 20.687  166 s
+step 100/450  loss 6.851  226 s
+step 150/450  loss 5.811  316 s
+step 200/450  loss 5.664  415 s
+epoch 1 done, step 225 (460 s)
+step 250/450  loss 5.629  509 s
+step 300/450  loss 5.600  568 s
+step 350/450  loss 5.589  647 s
+step 400/450  loss 5.561  757 s
+step 450/450  loss 5.562  867 s
+epoch 2 done, step 450 (867 s)
+dev ppl 250.25
+wrote data/wt103_1m_nn.nn: 195 pages, 356992 params (697.2 kB f16), 873 s

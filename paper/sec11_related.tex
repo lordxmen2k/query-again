@@ -50,10 +50,25 @@ neighbour of the odds gate of Section~\ref{sec:controller}: ours uses the ratio 
 the two best successors of a single context, needs no calibration set (only a
 threshold chosen on tuning worlds), and reads nothing extra.
 
+\paragraph{A learned read-out on the same counter.}
+The transformer~\cite{vaswani} is usually priced in parameters and FLOPs, not in
+pages. Here it is written as float16 pages and read through the same pager as the
+count table (Section~\ref{sec:nn}), so its reads are the pages the forward pass
+touches; on the texts of Section~\ref{sec:lm} the same treatment is given to a
+kNN-LM datastore~\cite{knnlm}, whose retrieval is also charged to a pager. What the
+comparison tests is not which read-out is better at next-word prediction --- the
+learned one is, by a wide margin --- but whether the loop and the gate are properties
+of the read-out's form or of the instrument. A knowledge graph read as relational
+tables is not new either: FB15k-237~\cite{toutanova,fb15k} is a standard multi-hop
+completion benchmark, and Section~\ref{sec:kg} borrows its graph and asks the loop
+question of it.
+
 \paragraph{What none of them does.}
-All of that work studies a trained or learned component. This study freezes the
-file, loops the read-out itself, and reports the exchange rate between a hop and a
-table of compositions, a negative (more corpus of the same form cannot compose),
-and an anchor condition without which the loop is a cycle finder. The nearest
+Most of that work studies a trained or learned component and trains the loop. This
+study freezes the file, loops the read-out itself, and reports the exchange rate
+between a hop and a table of compositions, a negative (more corpus of the same form
+cannot compose), and an anchor condition without which the loop is a cycle finder;
+when the read-out is learned (Section~\ref{sec:nn}) nothing in it is retrained by the
+loop either, and its price is the price of its pages. The nearest
 art is the prior book~\cite{prior} for the model and the report~\cite{report} for
 the question; the contribution here is the measurement of the loop.

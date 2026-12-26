@@ -1,0 +1,5 @@
+dev nprobe 1: 3870 tokens, nn ppl 246.5, best lam=0.00,tau=0.05 246.5 (30 s)
+test nprobe 1: 4229 tokens, nn ppl 169.6 -> knn ppl 169.6; nn 0.0 reads/token + index 15.6 reads/token (48 s)
+dev nprobe 4: 3870 tokens, nn ppl 246.5, best lam=0.00,tau=0.05 246.5 (73 s)
+test nprobe 4: 4229 tokens, nn ppl 169.6 -> knn ppl 169.6; nn 0.0 reads/token + index 67.0 reads/token (98 s)
+wrote /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/query-again/eval/knn_lm.json (98 s)

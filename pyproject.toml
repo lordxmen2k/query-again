@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "loopread"
+version = "0.2.0"
+description = "A file-bound language model whose read-out can be looped: count tables, a learned read-out, a real knowledge graph, and every page read counted."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "Gerald Enrique Nelson Mc Kenzie", email = "gerald@ticointernet.com" }]
+dependencies = ["numpy", "scipy"]
+
+[project.optional-dependencies]
+train = ["torch"]          # only tools/train_nn.py needs torch; inference is numpy+scipy
+dev = ["pytest", "polars"] # polars only for the WikiText parquet stream
+
+[project.scripts]
+loopread-query = "loopread.query:main"
+
+[tool.setuptools]
+packages = ["loopread"]

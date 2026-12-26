@@ -1,0 +1,24 @@
+FB15k-237: 14541 entities, 237 relations, 310116 triples (0 s)
+queries: {1: 200, 2: 200, 3: 200}
+obs 1.0: beam2 pooled recall 0.465 reads 84.5; miss prior 0.000 of 0.000 missing
+built kg_obs80: 169992 keys, 12.3 MB, 3003 pages
+Traceback (most recent call last):
+  File "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/query-again/tools/eval_kg.py", line 266, in <module>
+    main()
+  File "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/query-again/tools/eval_kg.py", line 247, in main
+    res["controller"][key][str(h)] = {
+                                     ^
+  File "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/query-again/tools/eval_kg.py", line 248, in <dictcomp>
+    k: float(np.mean([r[k] for r in sub]))
+                     ^^^^^^^^^^^^^^^^^^^
+  File "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/query-again/tools/eval_kg.py", line 248, in <listcomp>
+    k: float(np.mean([r[k] for r in sub]))
+                      ~^^^
+KeyError: 'hop_reads'
+FB15k-237: 14541 entities, 237 relations, 310116 triples (0 s)
+queries: {1: 200, 2: 200, 3: 200}
+kept obs 1.0 from /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/query-again/eval/kg.json
+obs 0.8: beam2 pooled recall 0.419 reads 84.0; miss prior 0.118 of 0.086 missing
+built kg_obs50: 134215 keys, 8.6 MB, 2103 pages
+obs 0.5: beam2 pooled recall 0.367 reads 83.7; miss prior 0.190 of 0.220 missing
+wrote /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/query-again/eval/kg.json (597 s)

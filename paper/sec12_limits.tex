@@ -11,10 +11,19 @@ the closure by looping versus storing it; a harder world would add failures of
 observation and disambiguation, which are measured here only as $\mathrm{obs}$
 (Table~\ref{tab:composition}).
 
+On a real graph the objection has a partial answer: the FB15k-237 arm
+(Section~\ref{sec:kg}) is one graph, heavy-tailed, where the degree is not fixed and
+a context can be missing with every triple stated. It changes two results --- recall
+is bounded by the beam rather than by the read-out, and the gate trades recall for
+reads --- and it does not make the world realistic in the other respects.
+
 \paragraph{Recall is a support measure.}
 A word in the state’s support is counted as reached, so recall of a beam-$2$
 three-hop state with $8$ words can be $1.00$ while the top-1 word is right much
-less often. The top-1 column of Table~\ref{tab:composition} is given for that
+less often. On the knowledge graph the support the beam allows is the binding
+constraint: gold sets have $127.68$ words on average at two hops, a beam of two can
+leave at most $4$ words in a two-hop state, and the mean of $\min(1,b^h/\lvert\mathrm{gold}\rvert)$ is
+reported beside every recall so that the two are not confused. The top-1 column of Table~\ref{tab:composition} is given for that
 reason: at $\mathrm{obs}=1.0$ and beam $2$, the top-1 answer is in the gold set
 $0.506$ of the time at one hop and $0.139$ at three, because the state spreads
 mass over all reachable words. A query layer that must return one word needs a
@@ -24,7 +33,9 @@ cost (Table~\ref{tab:controller}).
 \paragraph{One corpus family.}
 The language-model arm reads WikiText-103 raw-v1, two shards of the same crawl, in
 one tokenisation ($20\,000$ words, $8.2\%$ of test tokens unknown at one million
-tokens). Two shards and two blocks each replicate the size trend but do not
+tokens); the learned read-out reads the same stream with a $4\,000$-word vocabulary
+($19.7\%$ unknown) and two epochs of training, so the two perplexities of
+Table~\ref{tab:nnlm} are not two measurements of one object. Two shards and two blocks each replicate the size trend but do not
 substitute for a second domain (code, speech, dialogue); the claim about text is
 about $n$-gram text on one corpus. The vocabulary is rebuilt per arm, so the
 arms are three different dictionaries: the comparison is of three models built by
@@ -58,8 +69,33 @@ Timing (seconds) is reported in the \code{eval/} files for reproduction but no
 throughput claim is made: the point of the accounting is that it does not depend on
 how fast the disk is.
 
-\paragraph{No learning.}
-The discount values on the language-model arm are fitted on a $5\%$ fold; the
-world uses the fixed $3/4$. Nothing else in the model is fitted, and the loop adds
-no parameters. The paper therefore cannot say how a learned loop would compare; it
-says what a frozen one does.
+\paragraph{What is learned, and what is not.}
+In the count table the discount values on the language-model arm are fitted on a $5\%$
+fold and the world uses the fixed $3/4$; nothing else is fitted and the loop adds no
+parameters. In the learned read-out every weight is fitted by gradient descent (sixty
+world models of $112\,704$ parameters and one text model of $356\,992$); the loop
+still adds nothing to the model and the gate is still a rule. What is *not* tuned is
+the architecture: one width, one depth, one window, one learning rate, chosen before
+the test block was scored. The paper therefore cannot say how a larger learned
+read-out would compare; it says what this one does when looped.
+
+\paragraph{The learned read-out is one small model.}
+Sixty-four wide, two layers, four heads, float16 weights, two epochs --- the text
+model is far from converged ($250.25$ dev perplexity against $189.73$ on block A) and
+its confidence is flat, with every top-1 mass below $0.45$. The parity check between
+the PyTorch training pass and the NumPy inference pass ($0.0044$ in a logit) covers
+the forward pass, not the effect of float16 quantisation on the stored weights, which
+is not measured separately. Thread count during training affects the order of
+floating-point summation; the seed fixes initialisation and batch order, and the
+stored weights are quantised to float16, so a re-run reproduces a model that agrees
+to about the quantisation step, not bit for bit.
+
+\paragraph{One graph, one sampler.}
+The FB15k-237 arm is one graph, one corpus seed, $200$ queries per depth sampled as
+random walks, and two hundred more one-hop queries for the miss check. It is not the
+benchmark's protocol: no filtered ranking, no MRR or Hits@$k$, and the query
+distribution is the graph's walks rather than a test question set. The gate has no
+tuning split there; the whole $\rho$ grid is reported, so the numbers are a trade-off
+curve and not a held-out policy. Recall is bounded by the beam by construction
+(Section~\ref{sec:kg}), and the base table's keys are counted over the pairs the
+triples state, not over a model of the dictionary.

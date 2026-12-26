@@ -28,6 +28,19 @@ scope~\cite{sag2,irr}. Both leave the read-out itself frozen and the loop
 the loop is four lines of code, and the currency is the one the model actually
 spends: page reads, keys and bytes.
 
+The question is about an instrument, not about a count table. The loop, the odds gate
+and the page counter of this paper only ever ask a read-out for the next-word
+distribution of a context and the pages it read to produce it. To separate what the
+loop does from what the read-out is, the same instrument is put on three read-outs and
+three testbeds: the count table on a synthetic relational world
+(Sections~\ref{sec:world}--\ref{sec:controller}), a learned read-out --- a small
+decoder-only transformer whose float16 weights live in a paged file and are read
+through the same pager --- on the same worlds (Section~\ref{sec:nn}) and on
+WikiText-103 (Section~\ref{sec:lm}), and the count table on FB15k-237, a real
+multi-hop knowledge graph (Section~\ref{sec:kg}). A fourth object is measured beside
+them: an explicit kNN index over the learned read-out's hidden states, with its own
+pager (Section~\ref{sec:lm}).
+
 The paper answers five questions, each with a measurement. \emph{Can a loop over a
 lookup read-out compose relations that no sentence states?} Yes, on a relational
 world: with every fact stated and a beam at least as wide as the branching, the
@@ -50,6 +63,18 @@ finite vocabulary: $14$ cycles, $99.8\%$ of the vocabulary in one $4$-cycle, and
 composition. The loop is a query mechanism, and its depth is the number of
 relations asked of it, not a property of the model (Section~\ref{sec:lm}).
 
+A sixth question follows from the first five. \emph{Is the loop a property of the
+count table?} On the same worlds a learned read-out --- asked with the same relations,
+the same beams and the same gate --- composes stated relations too, at a price that
+is dense rather than sparse: a call reads the whole model, so the hop costs what the
+model's parameter pages cost rather than what a path through a tree costs
+(Section~\ref{sec:nn}). On FB15k-237 the loop reaches the ceiling its beam allows at
+one hop and falls short of it deeper, and the gate trades reads for recall where the
+gold answers are multi-valued (Section~\ref{sec:kg}). On text the learned read-out
+halves the perplexity of the count table at a fraction of its size, and an explicit
+kNN index adds cost without lowering it at the scale tried
+(Section~\ref{sec:lm}).
+
 \paragraph{Contributions.}
 \begin{enumerate}
 \item \textbf{The testbed.} A one-file, file-bound language model whose every read
@@ -57,8 +82,11 @@ passes through a counting pager, whose read-out is interpolated absolute
 discounting over counts held in B+trees, and which is queryable at inference ---
 \code{loopread.Inference} and a command line that prints a query hop by hop with
 its page reads (Appendix~\ref{app:cli}). The loop, the controller and the read-out
-are under two thousand lines with 19 tests, every table checked against a
-brute-force reference.
+are under two thousand lines with 27 tests, every table checked against a
+brute-force reference; the repository is installable (\code{pip install -e .}), has
+a quickstart that builds and queries a world without a download or a deep-learning
+framework, and documents the read-out interface so a third read-out can be measured
+by the same scripts (\code{docs/readouts.md}).
 \item \textbf{An exact exchange rate.} A measurement, replicated over ten world
 seeds and two degrees, of what a hop costs and what the alternative --- a
 materialised table of compositions --- costs in keys, bytes and reads
@@ -75,12 +103,25 @@ held-out worlds with intervals (Section~\ref{sec:controller}).
 worlds and two degrees with a $95\%$ $t$-interval; the language-model arm is
 scored on two held-out blocks of one shard and repeated on a second, independent
 shard of the same corpus (Section~\ref{sec:testbeds}).
+\item \textbf{The instrument does not depend on the read-out.} A learned read-out ---
+a decoder-only transformer written as float16 pages and read through the same pager,
+trained with PyTorch and inferred in NumPy, with a parity check between the two ---
+runs the same queries, beams, gate and checkpoint on the same sixty worlds
+(Section~\ref{sec:nn}); the prices of the two read-outs are complementary, dense
+against sparse, on both worlds and text.
+\item \textbf{A real graph and an explicit index.} FB15k-237 read as the same table:
+composition, the price of the closure and the gate on a multi-valued gold
+(Section~\ref{sec:kg}); and a kNN datastore over the learned read-out's hidden states,
+buildable and countable, whose negative result is reported
+(Section~\ref{sec:lm}).
 \end{enumerate}
 
 \paragraph{What is not claimed.} Not state of the art, on any benchmark: the
-language-model arm is a $20\,000$-word trigram read-out whose perplexity is far
-from a neural model’s, and it is reported because it is the same read-out under a
-loop. Nothing here is a law about learning or about nats. The propositions of
+language-model arm is a $20\,000$-word trigram read-out and a $64$-wide transformer
+of $356\,992$ parameters trained for two epochs, and both are far from a modern
+language model; they are reported because they are the same instrument under a loop.
+The FB15k-237 arm is one graph, one query sampler and two hundred queries per depth.
+Nothing here is a law about learning or about nats. The propositions of
 Section~\ref{sec:why} are statements about what a table of statements can hold;
 their measurements belong to one file, one world generator and one corpus family.
 The loop is not a free lunch: a hop costs the reachable set, and a table that

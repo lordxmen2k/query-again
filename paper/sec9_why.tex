@@ -66,9 +66,11 @@ vocabulary words: $14$ cycles, longest $4$, longest transient $10$, mean transie
 $2.37$, and $99.8\%$ of the vocabulary flows into one $4$-cycle,
 $\text{the}\to\text{first}\to\text{time}\to\text{of}\to\text{the}$
 (Section~\ref{sec:lm}). In $30.4\%$ of the words the unmasked argmax is a special
-token, which the read-out masks. So looping the read-out on text does not deepen
-it; the loop is a query mechanism and its depth is the number of relations asked
-of it.
+token, which the read-out masks. The learned read-out of Section~\ref{sec:nn} does
+the same on the same text: two fixed points and $99.97\%$ of the vocabulary at the
+word \emph{the}. So looping a read-out on text does not deepen it, whatever the
+read-out is; the loop is a query mechanism and its depth is the number of relations
+asked of it.
 
 \paragraph{P6. A miss is indistinguishable from the prior.}
 If a fact was not stated, the key $(x,r)$ is absent and the read-out returns the
@@ -79,7 +81,10 @@ missing $(x,r)$ is the relation word itself: in $26$ of $26$ missing contexts at
 $80\%$ of the facts. The model cannot tell “no path was stated” from “the path is
 the prior”. Abstention is therefore a rule of the query layer, not a property of
 the read-out: the controller’s stop rule fires on it, and the query command
-abstains with no answer when a word of the query is not in the dictionary.
+abstains with no answer when a word of the query is not in the dictionary. The
+degree to which the prior is a relation word is a property of the corpus, not of
+the rule: on FB15k-237 the most frequent tokens are entities and the full stop, and
+the stop catches about one miss in five (Section~\ref{sec:kg}).
 
 \paragraph{P7. The gate is on the odds, not on a confidence.}
 A beam is a bet on the read-out’s second choice. The gate keeps the runner-up only
@@ -90,7 +95,11 @@ back-off (the top-1 mass is about $0.25$ on a stated fact in this world), so an
 absolute threshold of $0.5$ never fires. The ratio is scale free, it does not
 depend on how much of the distribution the discounting hands to the back-off, and
 it reads nothing extra, because the distribution is already in hand when the beam is
-chosen (Section~\ref{sec:controller}).
+chosen (Section~\ref{sec:controller}). On the knowledge graph the mean top-1 mass is
+$0.653$, $0.612$ and $0.604$ at the three depths with every triple stated, so an
+absolute threshold of $0.5$ would fire on every query there too
+(Section~\ref{sec:kg}); on the learned read-out the mask is the same: every top-1
+mass on block A lies below $0.45$ (Section~\ref{sec:lm}).
 
 \paragraph{What the propositions do not say.}
 They do not claim that a lookup read-out is a good language model, nor that a

@@ -58,6 +58,16 @@ script & output \\
 \texttt{tools/eval\_lm\_loop.py} & \texttt{eval/lm\_loop.json} \\
 \texttt{tools/check\_overlap.py} (arg 00, 01) & \texttt{eval/lm\_overlap.json} \\
 \texttt{tools/probe\_smoothing.py} & \texttt{eval/smoothing.log} \\
+\midrule
+\texttt{tools/fetch\_fb15k.py} & \texttt{eval/fb15k\_files.json} \\
+\texttt{tools/eval\_kg.py} & \texttt{eval/kg.json} \\
+\texttt{tools/train\_nn.py} (one model) & \texttt{data/*.nn} and \texttt{.json} \\
+\texttt{tools/train\_worlds.py} (the sixty world models) & \texttt{data/nw\_*.nn} \\
+\texttt{tools/eval\_nn\_world.py} & \texttt{eval/nn\_world.json} \\
+\texttt{tools/eval\_nn\_lm.py} & \texttt{eval/nn\_lm.json} \\
+\texttt{tools/build\_knn.py} & \texttt{data/wt103\_1m\_knn.knn} \\
+\texttt{tools/eval\_knn\_lm.py} & \texttt{eval/knn\_lm.json} \\
+\texttt{tools/check\_nn\_parity.py} & parity of torch and numpy, printed \\
 \bottomrule
 \end{tabular}
 \caption{The files the manuscript gate reads: every quoted value in the prose and
@@ -91,11 +101,26 @@ sizes and SHA-256 recorded in \code{tools/fetch\_parquet.py}:
 \item \code{train-00001-of-00002.parquet}: $157\,088\,770$ bytes, SHA-256
 \code{ba090ac3\dots d514f720}.
 \end{itemize}
-Everything else --- the world generator, the tokeniser, the model --- is in the
-repository; \code{python3 -m pytest tests/ -q} runs the 19 tests.
+The knowledge-graph arm reads FB15k-237 from the DeepGraphLearning mirror of the
+filtered set, six text files fetched by \code{tools/fetch\_fb15k.py} and checked
+against the sizes and SHA-256 recorded in \code{eval/fb15k\_files.json}:
+\code{train.txt} $21\,277\,292$ bytes, \code{valid.txt} $1\,303\,101$,
+\code{test.txt} $1\,519\,499$, \code{entities.dict} $218\,551$,
+\code{relations.dict} $15\,522$, \code{README.txt} $2\,864$. Everything else --- the
+world generator, the tokeniser, the model, the index --- is in the repository;
+\code{python3 -m pytest tests/ -q} runs the 27 tests.
 
 \subsection{Machine}
-Two CPU cores, 5\,GB of memory, no GPU, no deep-learning framework. The world
-sweep of Section~\ref{sec:testbeds} is the long one (twenty worlds $\times$ three
-observation levels $\times$ eight thresholds); a four-million-token model builds
-in about three minutes and scores a $2\,000$-sentence block in about two.
+Two CPU cores, 5\,GB of memory, no GPU. The count read-out and every evaluation run
+on NumPy, SciPy and Matplotlib alone; the learned read-out of
+Section~\ref{sec:nn} is trained with PyTorch on the same two cores and inferred
+without it, and \code{tools/check\_nn\_parity.py} checks the two forward passes
+against each other (maximum difference $0.0044$ in a logit, $0.00025$ in a
+probability). The world sweep of Section~\ref{sec:testbeds} is the long one (twenty
+worlds $\times$ three observation levels $\times$ eight thresholds); a
+four-million-token model builds in about three minutes and scores a
+$2\,000$-sentence block in about two. The text model is $450$ steps of training
+($867$\,s); each world model is $1\,200$ steps ($49$--$192$\,s depending on what
+else the two cores were doing), sixty of them. The FB15k-237 arm reads the graph in
+$0$\,s and each of its three corpora builds in $14$\,s; the three evaluation
+levels take $597$\,s.

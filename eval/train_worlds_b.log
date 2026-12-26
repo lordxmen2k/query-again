@@ -1,0 +1,21 @@
+30 worlds to train, 0 already done
+trained nw_d3_s110_o100: 194 s, 112704 params, 68 pages
+trained nw_d3_s110_o80: 153 s, 112704 params, 68 pages
+trained nw_d3_s110_o50: 126 s, 112704 params, 68 pages
+trained nw_d3_s109_o100: 241 s, 112704 params, 68 pages
+trained nw_d3_s109_o80: 152 s, 112704 params, 68 pages
+trained nw_d3_s109_o50: 100 s, 112704 params, 68 pages
+trained nw_d3_s108_o100: 199 s, 112704 params, 68 pages
+trained nw_d3_s108_o80: 162 s, 112704 params, 68 pages
+trained nw_d3_s108_o50: 97 s, 112704 params, 68 pages
+trained nw_d3_s107_o100: 189 s, 112704 params, 68 pages
+trained nw_d3_s107_o80: 151 s, 112704 params, 68 pages
+trained nw_d3_s107_o50: 100 s, 112704 params, 68 pages
+trained nw_d3_s106_o100: 188 s, 112704 params, 68 pages
+trained nw_d3_s106_o80: 153 s, 112704 params, 68 pages
+trained nw_d3_s106_o50: 99 s, 112704 params, 68 pages
+trained nw_d3_s105_o100: 189 s, 112704 params, 68 pages
+trained nw_d3_s105_o80: 150 s, 112704 params, 68 pages
+trained nw_d3_s105_o50: 95 s, 112704 params, 68 pages
+trained nw_d3_s104_o50: 73 s, 112704 params, 68 pages
+done in 2811 s

@@ -37,6 +37,14 @@ $p_2=L_2 q_2+(1-L_2)p_1$ and $p_3=L_3 q_3+(1-L_3)p_2$, and its two weights are
 fitted the same way; $L_2=L_3=0$ is the unigram read-out and $L_3=0$, $L_2=0.5$
 an interpolated bigram.
 
+The interface is wider than this table. The loop, the odds gate and the page counter
+only ever ask a read-out for two things: the next-word distribution of a context and
+the pages it read to produce it. Section~\ref{sec:nn} puts a learned read-out behind
+the same four methods --- a decoder-only transformer whose float16 weights are pages
+of a \code{.nn} file, read through the same \code{Pager} --- so that the same query
+code, the same beam and the same gate measure it; \code{docs/readouts.md} writes the
+contract out for a third read-out.
+
 \subsection{The loop and its controller}
 A query is a start word $x_0$ and a list of relation words $r_1,\dots,r_h$. The loop
 begins with the one-word state $s_0=\{x_0\mapsto 1\}$ and hops the read-out:
@@ -65,7 +73,9 @@ A query is charged from its arrival as words to its answer as a word: the
 dictionary lookups of the start word and of each relation word, the page reads of
 the hops, and the inverse lookup of the answer word. Checking the answer against the
 gold set is evaluation, not query, and is not counted; the hops alone are reported
-separately as \emph{hop reads}. A hop over a state with $k$ words reads the
+separately as \emph{hop reads}. For the learned read-out of Section~\ref{sec:nn} a
+read is a page of a parameter tensor that the forward pass touches, so at cache $0$ a
+call reads every page of the model; both the cold and the cached price are reported. A hop over a state with $k$ words reads the
 trigram key of each of the $k$ contexts (a chain of several pages when the list is
 long) and then one page per word needed from the inverse table. With a $256$-page
 cache the second and later visits to the same context are hits; without a cache

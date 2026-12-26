@@ -1,0 +1,139 @@
+\section{A real multi-hop graph: FB15k-237}\label{sec:kg}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}cccrrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{$h=1$} & \multicolumn{2}{c}{$h=2$} & \multicolumn{2}{c}{$h=3$} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+obs & beam & queries & recall & reads & recall & reads & recall & reads \\
+\midrule
+1.0 & 1 & 600 & 0.463 & 28.9 & 0.303 & 53.9 & 0.252 & 79.5 \\
+1.0 & 2 & 600 & 0.634 & 28.9 & 0.421 & 77.0 & 0.341 & 147.7 \\
+1.0 & 4 & 600 & 0.793 & 28.9 & 0.562 & 123.2 & 0.472 & 297.9 \\
+\midrule
+0.8 & 2 & 597 & 0.567 & 28.8 & 0.371 & 76.6 & 0.321 & 145.7 \\
+0.5 & 2 & 586 & 0.487 & 28.6 & 0.336 & 75.9 & 0.282 & 144.3 \\
+\bottomrule
+\end{tabular}
+\caption{The loop on FB15k-237: recall of the gold set and page reads per query by
+depth, at $\mathrm{obs}=1.0$ for the three beams and at the two incomplete
+observation levels for the fixed beam of two. $200$ queries per depth, one graph,
+queries and gold sampled as random walks; a query whose start entity is not in the
+corpus dictionary is dropped, which is why the incomplete rows count $597$ and
+$586$ queries. Reads are the cold count of \code{eval/kg.json}.}
+\label{tab:kg}
+\end{table*}
+
+\subsection{The graph, its corpus and its queries}
+The worlds of Section~\ref{sec:world} are synthetic and of fixed degree: every
+entity has a stated successor for every relation, so at $\mathrm{obs}=1.0$ no
+context is ever missing. FB15k-237~\cite{toutanova,fb15k} is a real multi-hop graph:
+the union of its three splits is $310\,116$ triples over $14\,541$ entities and
+$237$ relations, with a heavy-tailed out-degree (mean $21.3$, largest $1\,518$;
+in-degree up to $7\,124$). Its one-hop table --- the dictionary plus the
+association table keyed by the pair (head, relation) --- holds $102\,188$ keys and
+$310\,116$ rows. The corpus is the same object as in a world: a seeded fraction
+$\mathrm{obs}$ of the triples, written as the sentence \code{e<id> r<id> e<id> .}
+and built by the same builder. The tokens are integer ids rather than the Freebase
+names because the tokeniser keeps runs of letters and digits and would cut a name
+such as \code{/m/0271t} into pieces (Section~\ref{sec:negatives}).
+
+Queries are sampled as random walks in the full graph (seed $7$, $200$ per depth):
+a start entity, $h$ edges followed uniformly, the query is the start and the chain
+of relations, and the gold set is everything the full graph reaches under that
+chain. Gold sets here are multi-valued: mean size $7.645$ at one hop (median $3$,
+largest $270$), $127.68$ at two (median $6.5$, largest $1\,695$) and $115.72$ at
+three (median $12.5$, largest $2\,378$). The support of a beam-$b$ state after $h$ hops contains
+at most $b^h$ words, so $\min(1,b^h/\lvert\mathrm{gold}\rvert)$ is the ceiling that
+the beam, whatever the read-out, imposes: its mean over the queries is $0.651$,
+$0.556$ and $0.559$ for beam $2$ at the three depths and $0.363$, $0.284$ for beam
+$1$ at two and three hops. A query whose start entity no triple mentions has no
+dictionary entry and is dropped: $3$ of $600$ at $\mathrm{obs}=0.8$ and $14$ at
+$0.5$.
+
+\subsection{What the loop reaches, and what fills the beam}
+Table~\ref{tab:kg} is the composition result on the real graph. With every triple
+stated and a beam of two, recall is $0.634$, $0.421$ and $0.341$ at $28.9$, $77.0$
+and $147.7$ reads (pooled $0.465$ at $84.5$); the beam of one gives $0.463$,
+$0.303$, $0.252$ at $28.9$, $53.9$, $79.5$ and the beam of four $0.793$, $0.562$,
+$0.472$ at $28.9$, $123.2$, $297.9$. At one hop the loop sits at the beam's
+ceiling ($0.634$ against $0.651$ at beam two; $0.793$ against $0.800$ at beam
+four) and at beam one it sits at the ceiling at every depth ($0.463$ against
+$0.495$, $0.303$ against $0.363$, $0.252$ against $0.284$): one word per hop is
+the whole support, and the loop finds it. With a wider beam the shortfall against
+the ceiling grows with depth ($0.341$ against $0.559$ at three hops, beam two).
+
+The graph supplies the reason, and it is not observation. On the synthetic world a
+context is missing only when its fact was not stated; here a context is missing
+whenever the pair (entity, relation) is not in the graph at all, which happens
+with every triple stated, because the graph is sparse. A state word off the gold
+path need not have a successor under the next relation; its read-out then returns
+the prior, whose top words on this graph are the frequent \emph{relation} tokens,
+and the per-context beam keeps them. With the stop rule on and $\rho=0$ the mean
+hops of the six hundred queries is $1.93$ at $\mathrm{obs}=1.0$, against $2.00$
+for the fixed beam: on this graph the stop fires even with nothing unobserved.
+
+A hop also costs more than in the world: $28.9$, $77.0$, $147.7$ reads at beam two
+against $9.0$, $22.0$, $46.9$. The association lists are longer (a pair has three
+successors on average, and the tail is heavy), so a key's chain of pages is
+longer, and the dictionary is larger: $14\,541$ entity words against $200$.
+Observation still shows in the totals: at $\mathrm{obs}=0.8$ the pooled recall is
+$0.419$ at $84.0$ reads and at $\mathrm{obs}=0.5$ it is $0.367$ at $83.7$,
+against $0.465$ at $84.5$ with everything stated.
+
+\subsection{The price of the closure on a real graph}
+With a fixed degree the exchange rate of Section~\ref{sec:world} was a function of
+depth; on a real graph it is a function of the chain's frequency. Materialising the
+closure for the twelve most frequent chains at each depth (of the $143$ distinct
+two-hop chains the queries ask, and the $171$ distinct three-hop chains): at two
+hops the composed table holds $25\,956$ keys and $6\,891\,588$ rows --- $0.254$ of
+the one-hop keys and $22.2$ times its rows; one chain alone, $(r126, r71)$, stores
+$1\,632\,667$ pairs from $3\,334$ keys. At three hops the composed table holds
+$16\,633$ keys and $578\,855$ rows --- $0.163$ of the keys and $1.87$ times the
+rows --- because a longer chain is rarer: fewer heads reach under it, and its
+closure is narrower. The graph contains $29\,030\,295$ two-edge paths (the sum over
+intermediate entities $m$ of $\mathrm{in}(m)\cdot\mathrm{out}(m)$), the analytic
+upper bound on a full two-hop table. A stored composition of a common two-hop
+chain is therefore not a compact object --- it is twenty-two times the triples it
+summarises --- while the loop that replaces it holds one table and reads $77.0$
+pages per query.
+
+\subsection{The gate when the gold set is multi-valued}
+On the synthetic world the gate's contract is to keep recall while pruning reads:
+there the runner-up of a context is a rival from another fact, not a second
+answer. On FB15k-237 a (head, relation) pair has several successors, so the
+runner-up is often a gold answer too, and pruning it costs recall as surely as it
+saves reads. At $\mathrm{obs}=1.0$ and beam two the fixed beam's pooled recall is
+$0.465$ at $84.5$ reads. A threshold of $\rho=0.5$ keeps $0.453$ at $74.9$ reads;
+with the stop it keeps $0.432$ at $71.6$; the beam of one ($\rho=1.0$) keeps
+$0.344$ at $54.6$, and $0.324$ at $52.6$ with the stop. The gate saves $15.3\%$ of
+the reads at a threshold of $0.50$ with the stop and gives up $7.1\%$ of the recall
+in relative terms, where on the degree-$2$ world at $\mathrm{obs}=0.5$ it saved a
+third of the reads at no recall cost. No threshold is chosen here; the grid is
+reported whole, because a threshold chosen on a tuning graph and a threshold
+chosen on the test graph would be two different claims. The statistic is still the
+right one --- the mean top-1 mass at two hops is $0.612$, so an absolute threshold
+would fire on every query --- but on a graph with multi-valued answers the gate is
+a trade, not a free cut.
+
+\subsection{Calibration and misses}
+At $\mathrm{obs}=1.0$ the read-out's mean top-1 mass is \emph{below} its hit rate
+at every depth: $0.653$ against $0.925$ at one hop, $0.612$ against $0.765$ at two
+and $0.604$ against $0.845$ at three, where the hit rate is the fraction of queries
+whose top word lies in the gold set. The read-out understates the chance its
+answer is right because the mass is divided over the other gold answers: the
+quantity is a mass on one word, not a probability the answer is in the set. A
+calibration diagram of the language-model arm, where the answer is one word, has
+the opposite sign (Section~\ref{sec:world}); the two graphs should not be compared
+on one axis.
+
+Misses behave as on a world: of the $197$ one-hop contexts asked at
+$\mathrm{obs}=0.8$, $17$ ($8.6\%$) are not in the table, and for $2$ of those
+($11.8\%$) the top word of the read-out is a relation token; at $\mathrm{obs}=0.5$
+it is $42$ of $191$ ($22.0\%$) and $8$ of those ($19.0\%$). The prior of this
+graph is not usually a relation word --- the most frequent tokens are the entities
+and the full stop --- so the stop rule catches about one miss in five rather than
+one in two, and the saving it makes is correspondingly smaller.

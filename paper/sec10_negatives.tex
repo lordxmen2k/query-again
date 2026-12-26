@@ -42,3 +42,25 @@ pins it.
 $\mathrm{obs}=1.0$ every stated context has exactly $d$ successors of equal count,
 the odds gate keeps the runner-up at every $\rho\le 1$, and the stop never fires:
 reads are unchanged. The gate is a remedy for observation, not a general speed-up.
+
+\emph{Raw Freebase names are not tokens the tokeniser keeps.} The first build of the
+graph corpus wrote the triples with their names (\code{/m/0271t}). The tokeniser keeps
+runs of letters and digits, so a name is cut into fragments and the association table
+keys on pieces rather than on entities. The graph corpus of Section~\ref{sec:kg} uses
+\code{e<id>} and \code{r<id>}: the identity of the graph, one token each.
+
+\emph{The gate is a trade, not a free cut, when the gold set is multi-valued.} Measured
+on FB15k-237: $15.3\%$ of the reads for $7.1\%$ of the relative recall at $\rho=0.5$ with
+the stop (Section~\ref{sec:kg}). The runner-up of a context is often a second correct
+answer there.
+
+\emph{An explicit kNN index did not help at this scale.} The datastore of
+Section~\ref{sec:lm} was built, probed and interpolated on a grid: the dev slice chose
+weight zero on retrieval, and the index costs $16$--$67$ page reads per token.
+
+\emph{A wider window is not a better loop on text.} The learned read-out conditions on
+$31$ words where the count table reads two, and on the same million tokens it scores
+$189.73$ against $355.22$; but its unanchored loop closes into two fixed points --- the
+word \emph{the} holds $99.97\%$ of the vocabulary --- as the count table's does
+(Section~\ref{sec:lm}). Context does not give the loop an anchor.
+

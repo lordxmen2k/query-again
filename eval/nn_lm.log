@@ -1,0 +1,13 @@
+block A: ppl 189.73, reads/token 0.00, 38184 tokens, 45 s
+block B: ppl 188.97, reads/token 0.00, 42102 tokens, 81 s
+streaming (per token, cache 0): 184.0 reads/token; cache 256: 0.1 reads/token
+cache     0 pages: model 13.92 reads/token, table 14.19 reads/token
+cache    64 pages: model 13.92 reads/token, table 8.10 reads/token
+cache   256 pages: model 0.04 reads/token, table 3.87 reads/token
+cache   512 pages: model 0.04 reads/token, table 2.21 reads/token
+cache  1024 pages: model 0.04 reads/token, table 1.27 reads/token
+cache  2048 pages: model 0.04 reads/token, table 0.82 reads/token
+cache  4096 pages: model 0.04 reads/token, table 0.59 reads/token
+loop: 2 cycles, max cycle 1, largest basin 1.000, reads/step 184
+calibration: n=3000 acc 0.224 conf 0.170 ECE 0.053
+wrote /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/query-again/eval/nn_lm.json (336 s)

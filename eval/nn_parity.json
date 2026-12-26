@@ -1,0 +1,17 @@
+{
+ "max_logit_diff": 0.004365444183349609,
+ "max_prob_diff": 0.0002456306612108605,
+ "nats_torch": 0.7900906801223755,
+ "nats_numpy": 0.7882601608289264,
+ "nats_tokens_torch": 5,
+ "nats_tokens_numpy": 5,
+ "reads_one_call": 24,
+ "pages": 28,
+ "config": {
+  "d_model": 32,
+  "n_layer": 2,
+  "n_head": 4,
+  "ctx": 12,
+  "vocab": 61
+ }
+}

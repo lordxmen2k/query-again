@@ -82,18 +82,22 @@
 \input{sec2_setting}
 \input{sec3_testbeds}
 \input{sec4_world}
-\input{sec5_controller}
-\input{sec6_lm}
-\input{sec7_why}
-\input{sec8_negatives}
-\input{sec9_related}
-\input{sec10_limits}
-\input{sec11_conclusion}
+\input{sec5_nn}
+\input{sec6_kg}
+\input{sec7_controller}
+\input{sec8_lm}
+\input{sec9_why}
+\input{sec10_negatives}
+\input{sec11_related}
+\input{sec12_limits}
+\input{sec13_conclusion}
 
 \section*{Acknowledgements}
 The corpus is WikiText-103 raw-v1 from Salesforce/wikitext, a mirror of Merity et
-al.~\cite{merity}; the two shards were read with polars, no other library beyond
-NumPy, SciPy and Matplotlib. The measurements were taken on a CPU-only sandbox with
+al.~\cite{merity}, and the knowledge graph is FB15k-237 from the DeepGraphLearning
+mirror; the two shards were read with polars. The count read-out, the index and every
+evaluation use no library beyond NumPy, SciPy and Matplotlib; the learned read-out is
+trained with PyTorch on CPU and inferred without it. The measurements were taken on a CPU-only sandbox with
 two cores and no GPU. The previous book~\cite{prior} is cited as prior art: no code,
 data or text from it is used here. Everything in the repository, including the
 source of this paper and the scripts that produce every number quoted in it, is

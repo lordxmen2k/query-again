@@ -72,7 +72,7 @@ def main():
     if not PDF.exists() or PDF.stat().st_size < 50000:
         fails.append("output/query-again.pdf missing or too small")
     for f in ("fig_composition.pdf", "fig_price.pdf", "fig_controller.pdf",
-              "fig_calibration.pdf", "fig_lm.pdf"):
+              "fig_calibration.pdf", "fig_lm.pdf", "fig_nn.pdf"):
         if not (ROOT / "figures" / f).exists():
             fails.append("figure missing: %s" % f)
     if fails:

@@ -1,0 +1,205 @@
+\section{The same loop over a learned read-out}\label{sec:nn}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcrrrrrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{recall} & \multicolumn{3}{c}{page reads}\\
+\cmidrule(lr){4-6}\cmidrule(l){7-9}
+read-out & $d$ & obs & $h=1$ & $h=2$ & $h=3$ & $h=1$ & $h=2$ & $h=3$ \\
+\midrule
+count table & 2 & 1.0 & $1.000$ & $1.000$ & $1.000$ & $9.0$ & $22.0$ & $46.9$ \\
+learned & 2 & 1.0 & $1.000$ & $0.999$ & $0.998$ & $66.0$ & $198.0$ & $460.6$ \\
+count table & 3 & 1.0 & $0.667$ & $0.448$ & $0.309$ & $9.0$ & $22.0$ & $46.8$ \\
+learned & 3 & 1.0 & $0.667$ & $0.450$ & $0.313$ & $66.0$ & $198.0$ & $460.6$ \\
+\midrule
+count table & 2 & 0.5 & $0.464$ & $0.237$ & $0.122$ & $9.0$ & $22.0$ & $40.0$ \\
+learned & 2 & 0.5 & $0.472$ & $0.249$ & $0.164$ & $66.0$ & $198.0$ & $459.1$ \\
+count table & 3 & 0.5 & $0.465$ & $0.207$ & $0.099$ & $9.0$ & $22.0$ & $43.0$ \\
+learned & 3 & 0.5 & $0.469$ & $0.215$ & $0.132$ & $66.0$ & $198.0$ & $460.8$ \\
+\bottomrule
+\end{tabular}
+\caption{The loop on the relational world with the count read-out of
+Section~\ref{sec:world} and the learned read-out of this section: recall of the gold
+set and page reads per query at beam $2$, means over ten worlds per row ($120$
+queries per world), cold (cache $0$). The count-table rows are the cells of
+Table~\ref{tab:composition}, repeated for comparison. The learned rows are
+\code{eval/nn\_world.json}; the $95\%$ intervals and the top-1 hit rates are in that
+file.}
+\label{tab:nnworld}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig_nn.pdf}
+\caption{The count table against the learned read-out on the same worlds, beam $2$,
+degree $2$. (a) Recall of the gold set against depth at $\mathrm{obs}=1.0$ (solid)
+and $\mathrm{obs}=0.5$ (dashed), means of ten worlds with $95\%$ $t$-intervals.
+(b) Page reads per query against depth, on a logarithmic scale, cold. The learned
+read-out reads its whole model on every call; the count table reads a path. The two
+panels are Table~\ref{tab:nnworld} for degree $2$.}
+\label{fig:nn}
+\end{figure*}
+
+\subsection{A read-out that stores parameters instead of keys}
+Nothing in the instrument of Sections~\ref{sec:setting} and~\ref{sec:world} assumes
+that the read-out is a table. The questions asked there --- what the loop composes,
+what a hop costs in pages, whether the odds gate saves reads without losing the gold
+set --- can be asked of any read-out that answers $p(\cdot\mid x, r)$ and charges
+every page it touches. This section replaces the count table with a learned one: a
+decoder-only transformer whose float16 weights live in a paged file behind the same
+\code{Pager}.
+
+For each of the sixty worlds of the sweep a separate transformer is trained on that
+world's corpus of facts: $64$ wide, two layers, four heads, a window of eight words,
+the world's own vocabulary of $207$ words, no biases, tied input and output
+embedding, $300$ epochs ($1\,200$ steps) at batch $512$ and learning rate
+$3\times10^{-3}$, seed $0$ for the initialisation and the batch order
+(Section~\ref{sec:testbeds}). The trained weights are written as a float16 file of
+$68$ pages ($112\,704$ parameters, $225\,408$ bytes of parameters); training uses
+torch, and the seconds per model for the sixty are in
+\code{eval/train\_worlds.log}. Inference uses numpy and scipy only: the forward pass
+reads the tensors it needs through \code{Pager.read}, so the page count is the same
+count as for a table. Against torch on the same weights the numpy pass agrees to
+$0.0044$ on the logits and $0.00025$ on the probabilities
+(\code{eval/nn\_parity.json}).
+
+The interface is unchanged --- \code{next\_dist}, \code{word\_id}, \code{word},
+\code{score\_sentences}, \code{reads} --- so the loop, the odds gate, the stop rule,
+the recall and the query generator are the same code as for the count table. A call
+touches $66$ of the model's $68$ pages at cache $0$ ($66$ tensor pages; the
+remaining two hold the header and the vocabulary). The sweep therefore prices the
+learned arm cold, as it prices the table (\code{tools/eval\_seeds.py} builds both
+with no cache).
+
+\subsection{What the learned read-out composes}
+Table~\ref{tab:nnworld} and Figure~\ref{fig:nn} are the answer on the worlds, at
+beam $2$, one row per ten worlds. With every fact stated and degree $2$, the
+learned read-out recalls $1.000$, $0.999$ and $0.998$ of the gold set at one, two
+and three hops where the count table recalls $1.000$ at every depth, and its top
+word is in the gold set for every query at every depth
+(\code{eval/nn\_world.json}): the loop composes stated relations through a learned
+read-out as it does through a table. At degree $3$ the beam of two is the binding
+constraint and both read-outs are held under the same ceiling --- the learned one
+recalls $0.667$, $0.450$ and $0.313$ against $0.667$, $0.448$ and $0.309$ for the
+count table, and its top word is still in gold for every query --- because what a
+beam of two can hold is a limit of the beam, not of the read-out. What the beam
+loses at degree $3$ is support, not rank.
+
+Observation is the failure mode here too, and the two read-outs track each other.
+At degree $2$ and beam $2$ the learned read-out recalls $0.794$, $0.620$ and $0.519$
+at $\mathrm{obs}=0.8$ (count table $0.791$, $0.616$, $0.501$) and $0.472$, $0.249$
+and $0.164$ at $\mathrm{obs}=0.5$ (count table $0.464$, $0.237$, $0.122$); at
+degree $3$ the same comparison is $0.635$, $0.397$, $0.272$ against $0.635$,
+$0.398$, $0.265$ and $0.469$, $0.215$, $0.132$ against $0.465$, $0.207$, $0.099$.
+Recall is bounded by the paths the corpus states, and a better predictor of the
+stated sentences does not add a path that was never written: neither arm approaches
+its complete-corpus recall, and they differ by a few thousandths except at three
+hops and $\mathrm{obs}=0.5$, where the learned arm is a little above the count
+table. The ranking inside the support differs modestly, and not in the learned
+arm's favour at depth: at $\mathrm{obs}=0.8$ the top word is in gold for $0.960$
+and $0.871$ of one- and three-hop queries against $0.960$ and $0.911$ for the count
+table, and at $\mathrm{obs}=0.5$ for $0.711$ and $0.486$ against $0.709$ and
+$0.497$.
+
+\subsection{What a hop costs when the read-out is dense}
+A query at $h=1$, beam $2$, costs the learned arm its whole model: $66.0$ pages,
+seven times the table's $9.0$. At $h=2$ it is $198.0$ and at $h=3$ $460.6$, against
+$22.0$ and $46.9$ for the count table (Table~\ref{tab:nnworld},
+Figure~\ref{fig:nn}b). The growth is not of the same kind. A table's reads follow the
+keys the beam visits at each hop --- a path through a tree; the model's reads are
+$66$ pages times the number of forward calls a query makes, and the calls grow with
+the beam states and with the relation words fed between hops. Depth is paid in
+calls, not in pages.
+
+The dense price is bounded above by the file: every page a call reads is one of the
+$68$ the model occupies, so a cache that holds the model makes every call after the
+first cost nothing, and the price of the arm when resident is the $68$-page load,
+once. A table pays for depth in size instead: the count table of the exploratory
+world is $1\,897$ keys at depth $1$ ($114\,688$ bytes), $6\,259$ at depth $2$
+($385\,024$ bytes) and $23\,656$ at depth $3$ ($3\,280\,896$ bytes,
+Table~\ref{tab:price}), because it holds a key for every composition it can be
+asked. So the two arms are priced in opposite directions and neither number alone
+describes the trade: cold, the learned read-out is seven times dearer at one hop
+and ten times dearer at three; resident, it is the smaller file at every depth past
+the first, and the table is the one that has to hold hundreds of pages of
+compositions to answer the same three hops. This sweep prices both arms cold
+(cache $0$), the setting in which the count table has the advantage.
+
+\subsection{Observation, calibration, and the controller}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}cccrrrr@{}}
+\toprule
+obs & policy chosen & $d$ & recall, pooled & reads, $h=3$ & reads, pooled & $\Delta$ pooled [95\% CI]\\
+ & & & beam 2 / chosen & beam 2 / chosen & beam 2 / chosen & \\
+\midrule
+1.0 & $\rho=0.20$ & 2 & $1.000$ / $0.999$ & $460.8$ / $460.0$ & $244.6$ / $244.3$ & $-0.33$ $[-1.25, 0.59]$ \\
+1.0 & $\rho=0.20$ & 3 & $0.475$ / $0.475$ & $460.5$ / $460.5$ & $244.5$ / $244.5$ & $0.00$ $[0.00, 0.00]$ \\
+0.8 & $\rho=0.50$ & 2 & $0.643$ / $0.629$ & $461.1$ / $356.7$ & $244.8$ / $200.6$ & $-44.11$ $[-54.96, -33.26]$ \\
+0.8 & $\rho=0.50$ & 3 & $0.429$ / $0.427$ & $460.7$ / $425.8$ & $244.6$ / $230.0$ & $-14.63$ $[-20.63, -8.63]$ \\
+0.5 & $\rho=0$, stop & 2 & $0.282$ / $0.281$ & $458.0$ / $452.5$ & $243.8$ / $241.6$ & $-2.20$ $[-5.10, 0.70]$ \\
+0.5 & $\rho=0$, stop & 3 & $0.268$ / $0.268$ & $460.6$ / $458.6$ & $244.6$ / $243.7$ & $-0.99$ $[-2.69, 0.71]$ \\
+\bottomrule
+\end{tabular}
+\caption{The controller on the learned read-out, held-out worlds (seeds
+$106\dots110$). The policy was chosen exactly as in
+Section~\ref{sec:controller} --- fewest pooled reads on the tuning seeds
+$101\dots105$ with recall at least $98\%$ of the fixed beam of two --- and scored
+unaltered on the other five worlds of each degree. Each pair is beam $2$ / chosen
+policy. $\Delta$ is the paired difference of pooled reads (chosen minus beam $2$)
+with its $95\%$ $t$-interval. \code{eval/nn\_world\_controller.json}.}
+\label{tab:nnctrl}
+\end{table*}
+
+Table~\ref{tab:nnctrl} is the controller on the learned read-out, selected on the
+tuning seeds and scored on the held-out ones exactly as in
+Section~\ref{sec:controller}. At $\mathrm{obs}=1.0$ it chooses $\rho=0.20$ and the
+saving is a formality: the paired difference of pooled reads is $-0.33$
+$[-1.25, 0.59]$ at degree $2$ and $0.00$ $[0.00, 0.00]$ at degree $3$ (not one page
+saved), with recall unchanged to three decimals. At $\mathrm{obs}=0.8$ it chooses
+$\rho=0.50$ and the paired difference is $-44.11$ $[-54.96, -33.26]$ at degree $2$
+and $-14.63$ $[-20.63, -8.63]$ at degree $3$ --- $18\%$ and $6\%$ of the pooled
+reads --- at a pooled recall of $0.643$ falling to $0.629$ and $0.429$ to $0.427$:
+the criterion's $2\%$ is spent, but the interval excludes zero. At $\mathrm{obs}=0.5$
+it chooses $\rho=0$ with the stop, and the paired differences are $-2.20$
+$[-5.10, 0.70]$ and $-0.99$ $[-2.69, 0.71]$: the intervals include zero and there is
+nothing saved.
+
+The contrast with the count table at $\mathrm{obs}=0.5$ is informative rather than
+contradictory. There the count table's grid at $\rho=0.20$ with the stop cut pooled
+reads by a third at unchanged recall, because the second successor of an unstated
+context is a back-off word with a small count and pruning it is free. On the
+learned arm, on the tuning worlds, the grid's $\rho=0.01$ cuts pooled reads from
+$242.2$ to $191.7$ --- a fifth --- for a pooled recall of $0.286$ falling to
+$0.277$, $3.4\%$ of it; the criterion, set at $2\%$, declines the trade. The learned
+read-out's second successor carries real mass on this corpus --- it is a graded
+rival, not a back-off --- so pruning it is a trade in recall, not a free cut, at the
+incomplete level where the count table's tie structure made it free. And the stop
+rule hardly fires on this arm: at $\mathrm{obs}=0.5$ the mean hops of a query are
+$2.002$ at degree $2$ and $2.008$ at degree $3$ with the stop against $2.012$
+without, where on FB15k-237 it fires on queries whose every fact is stated
+(Section~\ref{sec:kg}). The rule reads a signature of the count read-out's prior
+(Proposition~P6, the relation word as the top word of a miss); a learned read-out's
+answer to a context it never saw is not generated by that back-off, so the
+signature is not there to read.
+
+Calibration is stated in the direction it was measured. Pooled over the two degrees
+and ten seeds, on the two-hop queries of the beam of two, the mean top-1 mass is
+$0.300$ at $\mathrm{obs}=1.0$ while the top word is in the gold set for $1.000$ ---
+the mass understates the hit rate, because it sits on one word of an answer that may
+hold several successors; at $\mathrm{obs}=0.5$ the mean mass is $0.649$ against a
+hit rate of $0.664$, and the two agree only on average. By bin
+(\code{eval/nn\_world.json}), at $\mathrm{obs}=0.5$ the most confident bin (mean
+mass $0.961$, $249$ queries) is right $0.655$ of the time, the bin below it
+($0.718$, $57$ queries) $0.298$, and the middle bin ($0.510$, $241$ queries)
+$0.751$: confidence on this arm does not order accuracy. The mean error over the
+five bins is $0.700$ at $\mathrm{obs}=1.0$, $0.507$ at $0.8$ and $0.259$ at $0.5$,
+on $822$ two-hop queries per level. The mass is not a gate on its own --- it moves
+with the read-out, not with the evidence --- and the odds gate is the ratio that
+avoids it (Section~\ref{sec:why}).

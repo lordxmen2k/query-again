@@ -21,7 +21,17 @@ million; the discounted read-out against $376.7$ for an interpolated mixture),
 and the ordering reproduces on a second held-out block and an independent shard.
 Looping text without a relation word is a finite map whose orbits close: $14$
 cycles, $99.75\%$ of a $19\,997$-word vocabulary in the four-cycle
-$\text{the}\to\text{first}\to\text{time}\to\text{of}$. The loop is a query
+$\text{the}\to\text{first}\to\text{time}\to\text{of}$. A learned read-out --- a $64$-wide transformer whose
+float16 weights are read through the same pager --- composes the same worlds at the
+same recall ($0.998$ at three hops against $1.000$ for the table at degree $2$) and
+prices a hop densely: $66.0$, $198.0$ and $460.6$ page reads per query against
+$9.0$, $22.0$ and $46.9$, because every call reads the whole model. On the same
+WikiText-103 tokens it halves the perplexity of the count table ($189.73$ against
+$355.22$) with $19.7\%$ of the block unknown, and an explicit kNN index over its
+hidden states costs $16.1$ page reads per token and lowers no perplexity at the
+scale built. On FB15k-237 the loop reaches the ceiling its beam allows at one hop
+($0.634$ against $0.651$) and falls short of it deeper, and a stored two-hop closure
+costs $22.2$ times the rows of the graph. The loop is a query
 mechanism, not a way to deepen a language model. We report the negatives that
 bound the claim, and we keep the currency on the storage axis --- keys, bytes and
 page reads --- where a lookup model actually pays.

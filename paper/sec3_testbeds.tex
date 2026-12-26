@@ -22,6 +22,16 @@ $\mathrm{obs}=0.8$ an ideal read-out of the stated facts can still reach at most
 the stated paths, and recall below $1$ is the price of the missing sentence, not of
 the estimator. Every number is the mean of per-query values.
 
+\emph{The learned read-out of Section~\ref{sec:nn} is trained on the same sixty
+worlds.} For every $(d,\mathrm{seed},\mathrm{obs})$ the corpus of that world is the
+training text of one decoder-only transformer: $64$ wide, two layers, four heads, a
+window of eight tokens, the world's own vocabulary ($207$ words), $300$ epochs
+($1\,200$ steps) at batch $512$ and learning rate $3\times10^{-3}$, seed $0$ for the
+initialisation and the batch order. The trained weights are written as a float16
+\code{.nn} file of $68$ pages ($112\,704$ parameters, $225\,408$ bytes of parameters);
+the queries, the beams, the odds gate and the checkpoint are the same code as for the
+count table, and inference needs no deep-learning framework.
+
 \emph{Replication.} Ten world seeds $101\dots110$, degree $d\in\{2,3\}$, and
 $\mathrm{obs}\in\{1.0,0.8,0.5\}$: twenty worlds per observation level. For each
 world the corpus draw has its own seed ($\text{seed}+1\,000$) and the queries their
@@ -56,6 +66,25 @@ the same offset. Four held-out blocks in all: two shards $\times$ two blocks, an
 the size trend is asked whether it reproduces on all four. Perplexity is
 $\exp(\text{nats}/\text{tokens})$ with the sentence end token counted, as in the
 earlier work~\cite{prior} and in the $n$-gram literature~\cite{kn95,chen98,kenlm}.
+
+\emph{The learned read-out on text of Section~\ref{sec:lm}.} It is trained on the
+first million tokens of shard 00 --- the stream of the one-million-token count arm,
+without a dev fold --- as a transformer $64$ wide, two layers, four heads, a window of
+$32$ tokens and a vocabulary of the $4\,000$ most frequent words of the stream, for
+two epochs ($450$ steps) at batch $256$ and learning rate $3\times10^{-3}$, seed $0$.
+Its datastore is built from the first $60\,000$ positions of the same stream: the
+hidden state after the final LayerNorm as a float16 unit vector of $64$ dimensions,
+$128$ inverted lists, $k=8$ neighbours.
+
+\subsection{The knowledge graph}
+Section~\ref{sec:kg} is the third testbed: FB15k-237~\cite{toutanova,fb15k}, the
+filtered knowledge graph of $310\,116$ triples over $14\,541$ entities and $237$
+relations, read as a world (the union of the three splits) with a corpus that states a
+seeded fraction $\mathrm{obs}$ of its triples as the sentence
+\code{e<id> r<id> e<id> .}. Its queries are random walks in the full graph and its
+gold sets are the full reach sets, so unlike the synthetic world its answers are
+multi-valued. The six files and their SHA-256 are listed in
+\code{eval/fb15k\_files.json}; the protocol is Section~\ref{sec:kg}.
 
 \subsection{Intervals, thresholds, and what is chosen where}
 All world numbers are means of per-query values, averaged to a per-seed mean and

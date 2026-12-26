@@ -1,0 +1,26 @@
+{
+ "entities.dict": {
+  "bytes": 218551,
+  "sha256": "55666c4fb9c2990ef809e41d3a0023503b1f927fd00a1c947f21a805608f50ac"
+ },
+ "relations.dict": {
+  "bytes": 15522,
+  "sha256": "e98ebcc621a217ca80d44992cdf0ef5f0eb355ff9aff0ba1a3e939f6ca8fb095"
+ },
+ "train.txt": {
+  "bytes": 21277292,
+  "sha256": "6e4c2782169af21e9743f3b1d200886f5d595bf6bc504ec1351720949c5cdfae"
+ },
+ "valid.txt": {
+  "bytes": 1303101,
+  "sha256": "cf6309010852f6a8d47a45df830a426415d1ee6f7a3970a8376ff1fb81db4a5c"
+ },
+ "test.txt": {
+  "bytes": 1519499,
+  "sha256": "5711cf41623ceb4eacc50eb6108a3ca6565c7492e3caaf82a3e355cc660d1574"
+ },
+ "README.txt": {
+  "bytes": 2864,
+  "sha256": "28fd9f6bb6d6d99ecdcbe6b763ee1778d2d570589ee8eeec2e6c9856ecab33bf"
+ }
+}

@@ -70,6 +70,104 @@ shares no article on either shard (\code{eval/lm\_overlap.json}). The block
 difference is not explained by that overlap: on shard 00 block A is the easier of
 the two, on shard 01 the harder. Both are reported for this reason.
 
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & count read-out & learned read-out \\
+\midrule
+vocabulary & $20\,000$ & $4\,000$ \\
+words of context used & $2$ & $31$ \\
+file & $30.9$\,MB, $7\,545$ pages & $798\,720$\,B, $195$ pages \\
+stored keys / learned parameters & $362\,381$ & $356\,992$ \\
+block A $\ppl$ (1M tokens) & 355.22 & 189.73 \\
+block B $\ppl$ (1M tokens) & 363.75 & 188.97 \\
+unknown share of block A & $8.2\%$ & $19.7\%$ \\
+reads/token, $256$-page cache & 4.21 & 0.00 \\
+reads/token, cold stream & 14.51 & 184.0 \\
+largest basin of $f(w)=\arg\max p(\cdot\mid w)$ & $99.75\%$ & $99.97\%$ \\
+top-1 acc / top-1 mass (block A) & --- & 0.224 / 0.170 \\
+\bottomrule
+\end{tabular}
+\caption{One million tokens of WikiText-103 raw-v1 (shard 00) read by two read-outs
+through the same interface, on the same held-out blocks. The count arm is the
+discounted table of Section~\ref{sec:setting}; the learned arm is a $64$-wide, two-layer
+transformer with a $32$-token window trained for two epochs on the same stream
+(\code{eval/nn\_lm.json}). Reads per token are measured through the pager: the count
+table with a $256$-page cache, the model with the same cache (its file is $195$ pages,
+so it is resident) and cold, where every call reads the whole model.}
+\label{tab:nnlm}
+\end{table*}
+
+\subsection{The same blocks under a learned read-out}
+Nothing in the protocol is specific to a count table. The one-million-token arm was
+rebuilt as a learned read-out --- a decoder-only transformer of Section~\ref{sec:nn},
+$64$ wide, two layers, four heads, a $32$-token window and vocabulary $4\,000$,
+$356\,992$ parameters trained for two epochs ($450$ steps) on the same stream --- and
+scored on the same blocks. Table~\ref{tab:nnlm} puts the two read-outs side by side.
+
+The learned read-out scores block A at $189.73$ against $355.22$ for the count table on
+the same million tokens, and block B at $188.97$ against $363.75$. The comparison is not
+like-for-like, and what differs does not flatter the count arm: the learned model reads
+up to $31$ preceding tokens where the count read-out reads two, but its vocabulary holds
+$4\,000$ words, so $19.7\%$ of block A is unknown to it against $8.2\%$ for the
+$20\,000$-word table. Even the streaming protocol of the count arm, one read-out call
+per token on the last two words, is available: on the first $2\,001$ tokens of block A
+the learned model scores $146.77$ against $134.59$ with its full window (a
+$2\,000$-token slice, easier than the block mean and not comparable with the block
+numbers).
+
+The price runs the other way. A cold call reads every page of the model --- $184.0$
+pages per token under the streaming protocol, because $195$ pages is the whole file ---
+where the count table cold costs $14.51$ reads per token at one million tokens. With a
+$256$-page cache the order reverses: the model is $195$ pages and fits, so it costs
+$0.00$ reads per token, and the table, $7\,545$ pages, still costs $4.21$ and approaches
+it only at a cache of thousands of pages ($0.59$ at $4\,096$). With no cache at all
+the two are within a few percent of each other on the same $300$ sentences --- $13.92$
+against $14.19$ reads per token --- for opposite reasons: one reads its whole small file
+on every call, the other reads a path through a large one. A dense read-out is cheap when
+resident and expensive when not; a sparse one is the reverse. Both caches are
+stated because neither number alone describes the trade.
+
+Looping the learned read-out unanchored is a cycle finder, as with the count table. Over
+the $3\,997$ non-special words the map $f(w)=\arg\max p(\cdot\mid w)$ has two cycles, both
+fixed points, and $99.97\%$ of the vocabulary flows to the word \emph{the} (the other is
+\emph{a}); the longest transient is $2$ and the mean $1.74$. The unmasked argmax is a
+special token for $96.1\%$ of the words, which the loop masks and which says how little
+of the single-word context survives into the distribution. Calibration over $3\,000$
+tokens of block A is unambitious rather than wrong: every top-1 mass falls in the lowest
+bin (mean $0.170$), the top-1 accuracy is $0.224$ and the mean error $0.053$.
+
+\subsection{An explicit index does not help at this scale}
+kNN-LM~\cite{knnlm} augments a learned read-out with an explicit datastore of
+(hidden state, next word) pairs, retrieved by nearest neighbour and mixed with weight
+$\lambda$. The learned read-out makes the thing buildable through the same counter:
+\code{tools/build\_knn.py} writes the hidden state after the final LayerNorm for the
+first $60\,000$ positions of the training stream as float16 unit vectors ($64$
+dimensions, $128$ inverted lists, $60\,000$ keys, $8.5$\,MB in $2\,068$ pages), and
+\code{tools/eval\_knn\_lm.py} probes the index for every held-out token, $k=8$ neighbours,
+counting the model's pages and the index's pages through their own pagers.
+
+The result is negative, and it is reported as such. On the dev slice ($3\,870$ tokens
+right after the one-million-token prefix) the best $\lambda$ on the grid
+$\{0,0.1,0.25,0.5\}$ is $\lambda=0$: the model alone scores $246.48$, the interpolation
+$251.31$ at $\lambda=0.1$ and one probed list, $273.62$ at $\lambda=0.25$ and $345.59$ at
+$\lambda=0.5$; the temperature $\tau\in\{0.05,0.1,0.2\}$ moves any of them by less than
+$0.01$. Probing four lists instead of one moves $251.31$ to $249.29$ --- still worse than
+no index. Scoring the chosen pair ($\lambda=0$) on the first $300$ sentences of block A
+gives $169.60$ over $4\,229$ tokens, and the index costs $16.1$ page reads per token at
+one probed list or $67.0$ at four, on top of the model's $0.00$. On this evidence the
+index is pure cost: $8.5$\,MB and $16$--$67$ page reads per token for no perplexity.
+
+Two things about the scale bound the negative. The datastore is $60\,000$ keys --- not the
+million the stream holds --- and its keys come from the same positions the weights were
+trained on, so for a held-out word the nearest stored state is rarely a near-duplicate;
+a larger store, a wider model, or keys from other text could change the sign, and the
+grid is the evidence we have, not a claim about kNN-LM in general.
+
 \subsection{Where the nats go}
 Figure~\ref{fig:lm}b attributes the nats of the four-million-token arm (block A)
 to the order of the read-out that served each token. The largest single share is

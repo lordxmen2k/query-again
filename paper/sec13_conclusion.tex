@@ -18,6 +18,21 @@ successor and a stop when the read-out returns the prior; chosen on one half of 
 worlds and scored on the other, it keeps recall and buys reads back when the corpus
 is incomplete, and saves nothing when every read-out is a tie.
 
+A learned read-out changes the price and not the reach. On the same sixty worlds the
+same loop over a transformer composes at the same recall ($0.998$ against $1.000$
+at three hops, degree $2$) and costs $66.0$, $198.0$ and $460.6$ reads per query at
+beam two against $9.0$, $22.0$ and $46.9$: dense against sparse, dear when the file
+is not resident and cheaper than a deep table when it is. On a real graph the loop
+reaches its beam's ceiling at one hop and not at three, and the closure of a
+frequent two-hop chain is $22.2$ times the rows it summarises. On text the learned
+read-out halves the perplexity of the count table on the same tokens, and an
+explicit index of its hidden states adds cost without lowering it. What does not
+carry over is the controller's luck: the gate that saved a third of the reads on
+the count table saves nothing on the learned arm where the corpus is half stated,
+and the stop rule hardly fires there, because the miss signature both rules read is
+a property of a table's back-off. What survives is the instrument: the loop, the
+gate and the page count are the same for a table and for weights.
+
 The study’s own limits are part of its result: one world generator, one corpus
 family, a read-out of order three, a recall measured on the state’s support, and a
 controller threshold tuned per observation level. What survives them is a small set

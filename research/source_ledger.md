@@ -12,6 +12,14 @@
 | 7 | How to Loop Your Transformer: Loop Scaling, Specialization, and Parallel Inference (C. Ekbote et al.) | arXiv:2610.40325v1, 2026-10-29; abstract verified 2026-12-25, `research/arxiv_notes.md` | loop scaling, saturation and reversal of gains; extra loops are not uniformly beneficial |
 | 8 | Looped Transformers: From Parameter Efficiency to Inference-Time Scaling (Y. Li) | arXiv:2612.21644v4, 2026-12-14 (v4 2026-12-21); abstract verified 2026-12-25, `research/arxiv_notes.md` | the composition / iterative-refinement split; the survey framing |
 
+| 10 | FB15k-237, the filtered knowledge graph of Toutanova & Chen, as distributed by the DeepGraphLearning/KnowledgeGraphEmbedding mirror | https://raw.githubusercontent.com/DeepGraphLearning/KnowledgeGraphEmbedding/master/data/FB15k-237/ (six text files, bytes and SHA-256 in `eval/fb15k_files.json`, fetched by `tools/fetch_fb15k.py`); 310,116 triples, 14,541 entities, 237 relations | the world and the corpus of the knowledge-graph arm: union of train/valid/test as the world, a seeded fraction as the corpus, random walks as queries |
+| 11 | K. Toutanova and D. Chen, *Observed versus latent features for knowledge base and text inference* | ACL Anthology W15-4007, DOI 10.18653/v1/W15-4007, pages 57–66, 3rd Workshop on Continuous Vector Space Models and their Compositionality, 2015; record checked 2026-12-25 | the construction of FB15k-237 (the filtered set the world of the knowledge-graph arm comes from) |
+| 12 | A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, L. Kaiser, I. Polosukhin, *Attention Is All You Need* | arXiv:1706.03762, 2017; abstract record checked 2026-12-25 | the decoder-only transformer architecture of the learned read-out (`tools/train_nn.py`, mirrored in `loopread/nn.py`) |
+| 13 | U. Khandelwal, O. Levy, D. Jurafsky, L. Zettlemoyer, M. Lewis, *Generalization through Memorization: Nearest Neighbor Language Models* | arXiv:1911.00172 (v1 2019-11-01, v2 2020-02-15); abstract record checked 2026-12-25 | the interpolated kNN datastore that the explicit index of the learned read-out follows (`loopread/knn.py`) |
+
 Status: rows 1-8 are all verified against the publisher record (rows 4-8 against the arXiv
 Atom record, saved at `research/raw/arxiv_atom.xml`; notes in `research/arxiv_notes.md`).
 Row 1 is the corpus of the language-model arm; row 9 is the exact file and split read.
+Rows 10-13 were verified on 2026-12-25: row 11 against the ACL Anthology record, rows 12-13
+against the arXiv abstract records, row 10 by fetching the files and recording their sizes
+and SHA-256 in `eval/fb15k_files.json`.

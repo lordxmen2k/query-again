@@ -10,7 +10,16 @@ Gerald Enrique Nelson Mc Kenzie · Tico Internet LLC · 2026 · Apache-2.0.
 One repository, five things: the **model** (`loopread/`), the **inference layer**
 (`loopread.Inference` and `python3 -m loopread.query`), the **measurements** (`tools/`,
 `eval/`), the **tests** (`tests/`), and the **design records** (`docs/`, `research/`). The
-paper will be built from `paper/` to `output/query-again.pdf`.
+paper is built from `paper/` to `output/query-again.pdf`.
+
+Three read-outs are measured through one interface (`docs/readouts.md`): the **count
+table** (a dictionary, its associations and a B+tree in one file), a **learned
+read-out** (a small decoder-only transformer whose float16 weights live in a paged
+`.nn` file, trained with PyTorch and inferred in NumPy), and the learned read-out
+with an **explicit kNN index** (`.knn`, an IVF datastore with its own pager). They are
+tested on three testbeds: a **synthetic relational world** (ten seeds, two degrees,
+three observation levels), **FB15k-237** (a real multi-hop knowledge graph), and
+**WikiText-103** (one million tokens and a held-out block).
 
 ## Independence
 
@@ -42,6 +51,20 @@ previous book; the previous work is cited as prior art and nothing else.
   the runner-up only when its probability is at least `rho` times the top word's. A second
   rule stops the loop when the top word after a hop is one of the relation words (the
   read-out fell back to the prior, so the path is broken). Neither rule reads a page more.
+
+## Install and the quickstart
+
+```sh
+pip install -e .                 # numpy + scipy; the CLI is loopread-query
+pip install -e ".[dev]"         # + pytest, polars (the WikiText parquet stream)
+pip install -e ".[train]"       # + torch, only to train a .nn model
+python3 examples/quickstart.py   # a world from nothing, no download, no torch
+```
+
+The quickstart makes a 200-entity world at 80% of the facts, builds its `.loop` file,
+asks a two-hop query with the loop and prints the answer, the page reads and the cache
+hits. `.nn` models are trained by `tools/train_nn.py` and read by
+`loopread.nn.NeuralModel`; inference never imports torch.
 
 ## Query it
 
@@ -109,6 +132,26 @@ keeps both successors.
 **Confidence is informative only when paths disagree.** On 2-hop queries with 50% of the
 facts: confidence ≥ 0.6 → accuracy 1.00 (n=43); confidence ≈ 0.5 → accuracy 0.34 (n=90).
 
+**The learned read-out on the worlds.** Sixty transformers (64 wide, 2 layers, 4 heads,
+8-token window, the world's 207-word vocabulary, 112,704 parameters in 68 pages,
+225,408 bytes of float16 weights), one per world and behind the same `Pager`: 66 pages
+per forward call. At beam 2 with every fact stated and degree 2, recall is 1.000, 0.999
+and 0.998 at 1, 2 and 3 hops (count table 1.000 at every hop) and the top word is in
+gold for every query; at degree 3 it is 0.667, 0.450, 0.313 against 0.667, 0.448, 0.309.
+Observation degrades it as it degrades the table: 0.794, 0.620, 0.519 at 80% of the
+facts and 0.472, 0.249, 0.164 at 50%. The price runs the other way — 66.0, 198.0 and
+460.6 page reads per query at 1, 2 and 3 hops against 9.0, 22.0 and 46.9 — because every
+call reads the whole model: a cache holding the 68 pages makes it free, while the count
+table keeps growing (23,656 keys, 3,280,896 bytes at depth 3). The gate buys less on
+this arm: on held-out worlds it saves 18% of pooled reads at 80% of the facts
+(paired difference -44.11, 95% CI [-54.96, -33.26], pooled recall 0.643 → 0.629) and
+nothing at 50% (the interval covers zero), where the count table saved a third at
+unchanged recall; the stop rule hardly fires, because the miss signature both rules
+read is a property of a count table's back-off. Calibration: mean top-1 mass 0.300
+against a hit rate of 1.000 at 100% of the facts (ECE 0.700), 0.649 against 0.664 at
+50% (ECE 0.259) — confidence does not order accuracy. `eval/nn_world.json`,
+`eval/nn_world_controller.json`.
+
 **The language-model arm.** The discounted read-out lowers the 1M-token arm from the
 mixture's 376.7 to **355.2** (interpolated bigram 409.2, unigram 812.0; 8.2% of test tokens
 are out of vocabulary). More text lowers it further: **1M → 355.2 (30.9 MB, 4.21 reads per
@@ -128,6 +171,45 @@ word re-anchors the read-out at every hop; free text has no such anchor.
 readable phrases, then the read-out falls back into memorised runs and <unk>; the model
 conditions on two words only, and on text it samples, it does not compose.
 
+
+**On a real knowledge graph (FB15k-237).** 310,116 triples over 14,541 entities and 237
+relations (mean out-degree 21.3, largest 1,518; in-degree up to 7,124). The world is the
+union of the three splits; the corpus is a seeded fraction of the triples; queries are
+random walks in the full graph (200 per depth, seed 7) and the gold answer is the full
+reach set — multi-valued here (mean 7.645 at one hop, 127.68 at two). At beam 2 and every
+triple stated: recall 0.634, 0.421 and 0.341 at 28.9, 77.0 and 147.7 reads (pooled 0.465
+at 84.5; beam 4: 0.793, 0.562, 0.472). The support of a beam-2 state holds at most
+`2^h` words, so the beam's own ceiling is 0.651, 0.556, 0.559: the loop reaches it at
+one hop and falls short deeper, because a state word off the path need not have a
+successor under the next relation at all and its read-out returns the prior, whose top
+words on this graph are relation tokens. The odds gate therefore buys much less here:
+at rho = 0.5 with the stop, 0.432 pooled recall at 71.6 reads against 0.465 at 84.5 for
+the fixed beam (15.3% of the reads for 7.1% of the recall, relative). Materialising the
+closure of the twelve most frequent two-hop chains would take 25,956 keys and 6,891,588
+rows — 0.254 of the base keys and 22.2× its rows; one chain, (r126, r71), stores
+1,632,667 pairs from 3,334 keys.
+
+**The learned read-out on text.** The same interface with a decoder-only transformer
+behind it (64 wide, 2 layers, 4 heads, 32-token window, 4,000-word vocabulary, 356,992
+parameters, two epochs = 450 steps on the same million tokens, 867 s on two CPU cores;
+inference in NumPy only, parity with PyTorch checked to 0.0044 in a logit). Block A
+perplexity 189.73 against 355.22 for the count table on the same tokens — with a
+*smaller* vocabulary (19.7% of block A unknown against 8.2%) and 31 words of context
+against 2. The price is dense: a cold call reads the whole model, 184.0 pages per token
+against 14.51 for the table; with a 256-page cache the model fits (195 pages, 798,720
+bytes) and costs 0.00 reads per token against 4.21 for the table (0.59 at 4,096 pages).
+Looped unanchored it is a cycle finder again: 2 cycles, both fixed points, 99.97% of
+3,997 words flowing to "the". Calibration: top-1 accuracy 0.224 against a mean top-1
+mass of 0.170 (ECE 0.053), all masses in the lowest bin.
+
+**An explicit kNN index is pure cost at this scale.** A kNN-LM-style datastore of
+60,000 (hidden state, next word) pairs from the same model (64 dims, 128 inverted
+lists, 8.5 MB in 2,068 pages, k = 8) never helps on the dev slice: the best weight in
+the grid is λ = 0 (model 246.48; λ = 0.1 gives 251.31, λ = 0.25 273.62, λ = 0.5 345.59),
+and probing four lists instead of one gives 249.29 — still worse. On 300 held-out
+sentences the model alone scores 169.60 and the index costs 16.1 page reads per token
+(one list) or 67.0 (four). Reported as a negative with the scale stated.
+
 ## What was tried and did not work
 
 - Fitting a single discount on the **dev fold** is optimistic: the fold shares articles with
@@ -143,21 +225,49 @@ conditions on two words only, and on text it samples, it does not compose.
 - The first build matched token strings after lowercasing and turned the corpus marker
   <unk> into the word "unk"; markers are now the unknown token, not a row in the
 dictionary.
+- A kNN-LM-style explicit index (60,000 keys, 128 lists) did not lower perplexity at
+  this scale: the dev grid chose weight 0 on retrieval.
+- The odds gate saves far less on a multi-valued gold: on FB15k-237 the runner-up is
+  often a second correct answer, so pruning it costs recall (15.3% of reads for 7.1% of
+  recall at rho = 0.5 with the stop).
+- The gate's saving does not carry over to a learned read-out: on the worlds at 50% of
+  the facts the count table's gate cuts a third of the page reads at unchanged recall,
+  while the learned arm's gate saves nothing inside the same 98% recall criterion
+  (\u03c1 = 0.01 would cut 21% of the reads for 3.4% of the recall), and the stop rule
+  almost never fires on it.
+- Raw Freebase names as corpus tokens: the tokeniser keeps runs of letters and digits
+  and cuts `/m/0271t` into pieces, so the association table keys on fragments; the
+  graph corpus uses `e<id>` and `r<id>` instead.
 
 ## Layout
 
 ```
 loopread/    store.py  text.py  model.py  readout.py  world.py
+             nn.py (NeuralModel, build_nn_file: the learned read-out, .nn files)
+             knn.py (KnnIndex, build_knn_file: the IVF kNN datastore, .knn files)
+             kg.py (FB15k-237 loader, corpus writer, random-walk queries, reach)
              infer.py (Inference: info, next_words, ask, complete, score, explain)
              query.py (python3 -m loopread.query)  ask.py  __main__.py
-tests/       test_loopread.py — 19 tests: roundtrip, counts against brute force, both
-             read-outs against their formulas, read counting, determinism, weight fit,
-             the odds gate and the stop rule, generation, page chains, the blocklist,
-             the inference API and the CLI
-tools/       eval_world.py  eval_lm.py  eval_lm_loop.py  probe_smoothing.py
-eval/        world.json  lm.json  lm_loop.json
-docs/        superpowers/specs/2026-12-25-query-again-design.md
-research/    source_ledger.md  research_log.md  theory.md
+           __init__.py exports Inference, build, NeuralModel, build_nn_file
+tests/       test_loopread.py — 27 tests in all: roundtrip, counts against brute
+             force, both read-outs against their formulas, read counting, determinism,
+             weight fit, the odds gate and the stop rule, generation, page chains,
+             the blocklist, the inference API and the CLI; test_nn.py (the .nn file and
+             the forward pass), test_kg.py (the graph, walks, reach), test_knn.py (the
+             index, its pager, list lookup)
+tools/       eval_world.py  eval_seeds.py  eval_calibration.py  eval_controller_top1.py
+             eval_lm.py  eval_lm_cross.py  eval_lm_loop.py  check_overlap.py
+             probe_smoothing.py  fetch_parquet.py  fetch_arxiv.py  fetch_fb15k.py
+             train_nn.py  train_worlds.py  check_nn_parity.py  eval_nn_world.py
+             eval_nn_lm.py  build_knn.py  eval_knn_lm.py  eval_kg.py
+eval/        world.json  seeds.json  calibration.json  controller_top1.json
+             lm.json  lm_cross.json  lm_loop.json  lm_overlap.json  smoothing.log
+             fb15k_files.json  kg.json  nn_lm.json  knn_lm.json  nn_world.json
+             nn_world_controller.json  nn_parity.json
+             nn_world_parts/ (one part per world, so a sweep resumes)
+docs/        readouts.md  superpowers/specs/2026-12-25-query-again-design.md
+examples/    quickstart.py
+research/    source_ledger.md  corrections.md  research_log.md  theory.md
 ```
 
 ## Run
@@ -168,6 +278,20 @@ python3 tools/eval_world.py      # ~20 s
 python3 tools/eval_lm.py         # ~8 min (needs data/parquet/train-00.parquet)
 python3 tools/eval_lm_loop.py    # ~10 s
 python3 tools/probe_smoothing.py # dev-fold comparison of smoothing variants
+
+# the two newer arms
+python3 tools/fetch_fb15k.py     # 6 files -> data/fb15k237/ (hashes in eval/fb15k_files.json)
+python3 tools/eval_kg.py --nq 200            # ~10 min, eval/kg.json
+python3 tools/train_worlds.py --threads 1    # 60 worlds, one process (needs torch)
+python3 tools/eval_nn_world.py               # eval/nn_world.json from the parts
+python3 tools/check_nn_parity.py             # torch vs numpy forward (needs torch)
+/workspace/.venv/bin/python tools/train_nn.py --data data/wt103_1m.txt \
+    --out data/wt103_1m_nn --vocab 4000 --d-model 64 --n-layer 2 --n-head 4 \
+    --ctx 32 --batch 256 --epochs 2 --lr 3e-3 --seed 0 --dev-sents 200
+python3 tools/eval_nn_lm.py                  # eval/nn_lm.json
+python3 tools/build_knn.py --model data/wt103_1m_nn.nn --corpus data/wt103_1m.txt \
+    --out data/wt103_1m_knn.knn --keys 60000 --nlist 128 --iters 8 --seed 0
+python3 tools/eval_knn_lm.py                 # eval/knn_lm.json
 ```
 
 The corpus is downloaded once to `data/parquet/` (gitignored):

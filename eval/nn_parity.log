@@ -1,0 +1,5 @@
+max |logit_torch - logit_numpy| = 0.0044
+max |p_torch - p_numpy| = 0.00025
+numpy reads for one logits call: 26; model pages: 28
+torch nats 0.7901 over 5; numpy nats 0.7883 over 5
+PARITY OK

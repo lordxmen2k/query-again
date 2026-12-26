@@ -272,6 +272,43 @@ def fig_lm(cross, lm, loop):
     plt.close(fig)
 
 
+def fig_nn(seeds, nnw):
+    """The count table against the learned read-out on the same worlds."""
+    fig, (a, b) = plt.subplots(1, 2, figsize=(W, 2.4))
+    hs = [1, 2, 3]
+    for src, name, col, marker in ((seeds, "count table", BLUE, "o"),
+                                   (nnw, "learned read-out", AMBER, "s")):
+        for obs, ls in (("1.0", "-"), ("0.5", "--")):
+            e = src["composition"]["2"][obs]["2"]
+            m = [e[str(h)]["recall"]["mean"] for h in hs]
+            lo = [e[str(h)]["recall"]["mean"] - e[str(h)]["recall"]["ci95"][0] for h in hs]
+            hi = [e[str(h)]["recall"]["ci95"][1] - e[str(h)]["recall"]["mean"] for h in hs]
+            a.errorbar(hs, m, yerr=[lo, hi], color=col, ls=ls, marker=marker,
+                       capsize=2, elinewidth=0.7,
+                       label="%s, obs %s" % (name, obs))
+            r = [e[str(h)]["reads"]["mean"] for h in hs]
+            b.plot(hs, r, color=col, ls=ls, marker=marker,
+                   label="%s, obs %s" % (name, obs))
+    a.set_xticks(hs)
+    a.set_xlabel("hops $h$")
+    a.set_ylabel("recall of the gold set")
+    a.set_ylim(-0.03, 1.06)
+    a.set_title("beam 2, $d=2$, mean of 10 worlds (95% CI)")
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.36), ncol=2, handlelength=1.7,
+             columnspacing=0.9, borderaxespad=0.0)
+    _panel(a, "a")
+    b.set_yscale("log")
+    b.set_xticks(hs)
+    b.set_xlabel("hops $h$")
+    b.set_ylabel("page reads per query")
+    b.set_title("the price of a hop, cold (cache 0)")
+    b.legend(loc="upper left", handlelength=1.7, borderaxespad=0.2, ncol=1)
+    _panel(b, "b")
+    fig.tight_layout(w_pad=1.4)
+    fig.savefig(os.path.join(FIG, "fig_nn.pdf"))
+    plt.close(fig)
+
+
 def main():
     seeds = load("seeds.json")
     world = load("world.json")
@@ -294,6 +331,10 @@ def main():
     if cross and lm and loop and "shard_00" in cross and "shard_01" in cross:
         fig_lm(cross, lm, loop)
         done.append("fig_lm.pdf")
+    nnw = load("nn_world.json")
+    if seeds and nnw and nnw.get("composition"):
+        fig_nn(seeds, nnw)
+        done.append("fig_nn.pdf")
     print("figures:", ", ".join(done) if done else "none (run the eval scripts first)")
 
 
